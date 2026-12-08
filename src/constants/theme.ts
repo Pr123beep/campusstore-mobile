@@ -26,6 +26,24 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/** CampusStore brand palette. The app is light-only (`userInterfaceStyle: "light"` in app.json). */
+export const Brand = {
+  navy: '#1B2A4A',
+  orange: '#F59E0B',
+  pageBackground: '#F4F6FB',
+  card: '#FFFFFF',
+  border: '#DCE1EC',
+  imageBackground: '#EEF1F7',
+  textDark: '#1F2937',
+  textMuted: '#5B6475',
+  textSubtle: '#8A93A6',
+  // Cart actions (ADD, quantity selector, floating cart bar). Dark enough for white text (AA contrast).
+  green: '#15803D',
+  greenPressed: '#166534',
+  greenTint: '#E9F7EE',
+  danger: '#B42318',
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */

@@ -1,11 +1,27 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Assignment 1 — static CampusStore Home screen.
-// Only core components here: SafeAreaView, ScrollView, View, Text, TextInput.
+import CategoryCard from '@/components/CategoryCard';
+import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
+import { categories } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { formatItemCount } from '@/utils/format';
+
+// CampusStore Home: the A1 header and search, plus the category grid and a cart shortcut.
 // Every piece of text sits inside a <Text>, never directly inside a <View>.
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { totalItems } = useCart();
+
+  // One dynamic route serves every category: /category/1, /category/2, ...
+  const openCategory = (category: Category) => {
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
+  };
+
   return (
     // edges: keep content clear of the notch / status bar and the screen sides.
     // The bottom edge is left to the tab bar.
@@ -25,6 +41,18 @@ export default function HomeScreen() {
               <Text style={styles.appName}>CampusStore</Text>
               <Text style={styles.tagline}>Ready for your next class</Text>
             </View>
+            <Pressable
+              style={({ pressed }) => [styles.cartButton, pressed && styles.cartButtonPressed]}
+              onPress={() => router.push('/cart')}
+              accessibilityRole="button"
+              accessibilityLabel={`Open cart, ${totalItems === 0 ? 'empty' : formatItemCount(totalItems)}`}>
+              <Ionicons name="bag-handle-outline" size={24} color="#FFFFFF" />
+              {totalItems > 0 ? (
+                <View style={styles.cartBadge}>
+                  <Text style={styles.cartBadgeText}>{totalItems > 99 ? '99+' : totalItems}</Text>
+                </View>
+              ) : null}
+            </Pressable>
           </View>
 
           {/* Row 2: campus location */}
@@ -66,7 +94,13 @@ export default function HomeScreen() {
             stationery, snacks, study gear, water bottles and room essentials, all in one
             place on campus.
           </Text>
-          <Text style={styles.sectionNote}>Category cards are coming in the next update.</Text>
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.categoryCell}>
+                <CategoryCard category={category} onPress={openCategory} />
+              </View>
+            ))}
+          </View>
         </View>
 
         {/* ---------- Campus tip ---------- */}
@@ -82,12 +116,12 @@ export default function HomeScreen() {
   );
 }
 
-// Colours used across the screen
-const NAVY = '#1B2A4A';
-const ORANGE = '#F59E0B';
-const PAGE_BG = '#F4F6FB';
-const TEXT_DARK = '#1F2937';
-const TEXT_MUTED = '#5B6475';
+// Colours used across the screen (shared CampusStore palette in constants/theme.ts)
+const NAVY = Brand.navy;
+const ORANGE = Brand.orange;
+const PAGE_BG = Brand.pageBackground;
+const TEXT_DARK = Brand.textDark;
+const TEXT_MUTED = Brand.textMuted;
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -130,6 +164,34 @@ const styles = StyleSheet.create({
   },
   brandTextBox: {
     flex: 1, // takes the remaining width so long text wraps instead of overflowing
+  },
+  cartButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cartButtonPressed: {
+    backgroundColor: 'rgba(255, 255, 255, 0.26)',
+  },
+  cartBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: ORANGE,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cartBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: NAVY,
   },
   appName: {
     fontSize: 26,
@@ -210,10 +272,16 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: TEXT_MUTED,
   },
-  sectionNote: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: '#8A93A6',
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 6,
+    marginHorizontal: -5, // cancels the outer cell padding so the grid lines up with the text
+    rowGap: 10,
+  },
+  categoryCell: {
+    width: '33.333%', // three cards per row
+    paddingHorizontal: 5,
   },
 
   // Tip card

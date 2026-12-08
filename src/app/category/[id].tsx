@@ -2,8 +2,10 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import FloatingCartBar, { FLOATING_CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
 import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import { categories } from '@/data/categories';
 import { products } from '@/data/products';
 import type { Product } from '@/types/product';
@@ -16,6 +18,7 @@ type GridCell = {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const { totalItems } = useCart();
 
   const category = categories.find((item) => item.id === id);
   const categoryProducts = products.filter((product) => product.category_id === id);
@@ -27,13 +30,15 @@ export default function CategoryScreen() {
     gridCells.push({ key: 'empty-cell', product: null });
   }
 
-  // Pad the list past the bottom safe area so the last row clears the home indicator.
-  const listBottomPadding = insets.bottom + 24;
+  // While the floating cart bar is visible, pad the list so the last row can scroll above it.
+  const isCartBarVisible = totalItems > 0;
+  const listBottomPadding = insets.bottom + (isCartBarVisible ? FLOATING_CART_BAR_SPACE : 24);
   const productCountLabel = `${categoryProducts.length} ${
     categoryProducts.length === 1 ? 'product' : 'products'
   } available`;
 
   return (
+    // flex: 1 parent; the bar is positioned absolutely inside it, as a sibling of the list.
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
@@ -67,6 +72,8 @@ export default function CategoryScreen() {
           <Text style={styles.subheading}>No category exists with ID: {id ?? 'unknown'}</Text>
         </View>
       )}
+
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }

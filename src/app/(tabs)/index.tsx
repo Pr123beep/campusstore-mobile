@@ -1,17 +1,21 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
 import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import { categories } from '@/data/categories';
 import type { Category } from '@/types/category';
+import { formatItemCount } from '@/utils/format';
 
-// CampusStore Home: the A1 header and search, plus the category grid.
+// CampusStore Home: the A1 header and search, plus the category grid and a cart shortcut.
 // Every piece of text sits inside a <Text>, never directly inside a <View>.
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { totalItems } = useCart();
 
   // One dynamic route serves every category: /category/1, /category/2, ...
   const openCategory = (category: Category) => {
@@ -37,6 +41,18 @@ export default function HomeScreen() {
               <Text style={styles.appName}>CampusStore</Text>
               <Text style={styles.tagline}>Ready for your next class</Text>
             </View>
+            <Pressable
+              style={({ pressed }) => [styles.cartButton, pressed && styles.cartButtonPressed]}
+              onPress={() => router.push('/cart')}
+              accessibilityRole="button"
+              accessibilityLabel={`Open cart, ${totalItems === 0 ? 'empty' : formatItemCount(totalItems)}`}>
+              <Ionicons name="bag-handle-outline" size={24} color="#FFFFFF" />
+              {totalItems > 0 ? (
+                <View style={styles.cartBadge}>
+                  <Text style={styles.cartBadgeText}>{totalItems > 99 ? '99+' : totalItems}</Text>
+                </View>
+              ) : null}
+            </Pressable>
           </View>
 
           {/* Row 2: campus location */}
@@ -148,6 +164,34 @@ const styles = StyleSheet.create({
   },
   brandTextBox: {
     flex: 1, // takes the remaining width so long text wraps instead of overflowing
+  },
+  cartButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cartButtonPressed: {
+    backgroundColor: 'rgba(255, 255, 255, 0.26)',
+  },
+  cartBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: ORANGE,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cartBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: NAVY,
   },
   appName: {
     fontSize: 26,

@@ -125,13 +125,14 @@ export default function HomeScreen() {
               <Text style={styles.appName}>CampusStore</Text>
               <Text style={styles.tagline}>Ready for your next class</Text>
             </View>
-            {/* Account entry. Browsing never needs an account; this only opens the form. */}
+            {/* Account entry. Browsing never needs an account. /profile checks the session itself:
+                a guest is sent on to the sign-in form, a signed-in student sees their profile. */}
             <Pressable
               style={({ pressed }) => [styles.accountButton, pressed && styles.accountButtonPressed]}
-              onPress={() => router.push('/signup')}
+              onPress={() => router.push('/profile')}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel="Account: sign in or create an account">
+              accessibilityLabel="Account">
               <Text style={styles.accountIcon}>👤</Text>
             </Pressable>
           </View>

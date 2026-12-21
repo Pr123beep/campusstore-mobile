@@ -79,19 +79,23 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-15` | Complete and harden the shopping flow | [docs/a15.md](docs/a15.md) | ✅ Done |
 | `assignment-16` | Signup / sign-in form with validation | [docs/a16.md](docs/a16.md) | ✅ Done |
 | `assignment-17` | Form connected to Supabase Auth | [docs/a17.md](docs/a17.md) | ✅ Done |
+| `assignment-18` | Protected profile screen | [docs/a18.md](docs/a18.md) | ✅ Done |
 
-## Latest change (A17)
-- **The account form now uses Supabase Auth.**
-  - Create account calls `signUp` and saves the full name as user metadata.
-  - Sign in calls `signInWithPassword`.
-- **Only a real session signs you in.** With email confirmation on, signup returns no session, so the app shows "Check your email" and grants nothing.
-- **Pending state**: while a request runs, the button shows a spinner and locks. Extra taps send no extra requests (5 extra taps → 1 request).
-- **Errors**: wrong password, unknown email, an existing account, offline and missing `.env` each give one short message. The form stays put.
-- **Passwords** are cleared after success and never logged or stored by the app.
-- **Separate dev project**: auth is developed against a local Supabase stack (`npx supabase start`, config in `supabase/`).
-- Previous milestone: [A16, account form](docs/a16.md).
+## Latest change (A18)
+- **Account (👤) on Home now opens `/profile`.**
+  - The screen checks the stored session (`getSession`). A guest is replaced onto the sign-in form, and nothing private is rendered while checking.
+  - With a session, it asks the auth server for the user (`getUser`).
+- **What the profile shows**: the server-confirmed name (`user_metadata.full_name`), email, initials and "Member since" date, with safe fallbacks when the name or date is missing.
+- **Distinct failure states**:
+  - missing `.env` → "Accounts are unavailable";
+  - offline → Retry;
+  - expired, tampered or deleted session → "Your session has ended" + Sign in, and the dead session is removed.
 
-Full details are in [docs/a17.md](docs/a17.md).
+  No old profile data survives a failure.
+- **Metadata is display-only**; permissions stay in the database (RLS).
+- Previous milestone: [A17, Supabase Auth](docs/a17.md).
+
+Full details are in [docs/a18.md](docs/a18.md).
 
 ## Cart (A11–A15)
 ```ts
@@ -131,7 +135,8 @@ CartProvider (one shared basket for every screen below)
     │   └── Explore (explore.tsx)
     ├── cart.tsx  (/cart: rows + Cart Total, or "Your cart is empty" + Start Shopping)
     ├── signup.tsx  (/signup: Create account ↔ Sign in → Supabase Auth; session → replace('/profile'))
-    ├── profile.tsx (/profile: temporary "You’re signed in" page; no session → /signup)
+    ├── profile.tsx (/profile: getSession → none: replace('/signup') · getUser → profile card
+    │                 · offline: Retry · invalid session: Sign in · no .env: unavailable)
     └── category/[id].tsx  (live: category + products from Supabase)
           ├── loading → "Loading products…"
           ├── request failed → "Couldn’t load this category" + Try again
@@ -181,7 +186,7 @@ src/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
     cart.tsx           # /cart: cart rows, Clear cart, Cart Total, empty state
     signup.tsx         # /signup: account form → supabase.auth.signUp / signInWithPassword
-    profile.tsx        # /profile (temporary until A18)
+    profile.tsx        # /profile: protected, server-confirmed profile
   components/
     CategoryCard.tsx   # reusable category tile
     ProductCard.tsx    # reusable product tile (image, name, pack size, price, selector)
@@ -199,6 +204,7 @@ src/
     format.ts          # ₹ amounts with two decimals, "1 item" / "3 items"
     auth-validation.ts # account form rules (pure, unit-tested)
     auth-result.ts     # Auth response → signed-in / needs-confirmation / error message
+    profile.ts         # profile display (name/initials/date fallbacks) + getUser error kinds
     confirm-action.ts  # Alert.alert confirmation (confirm-action.web.ts: window.confirm)
   constants/
     theme.ts           # Brand palette
@@ -207,6 +213,7 @@ tests/
   format.test.mjs           # ₹ formatting incl. Indian digit grouping
   auth-validation.test.mjs  # account form boundary cases
   auth-result.test.mjs      # only a real session counts; error messages
+  profile.test.mjs          # profile fallbacks, initials, error classification
 docs/                  # per-milestone notes, screenshots, database evidence
 .env.example           # empty placeholders; copy to .env
 ```
@@ -250,6 +257,11 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | Many taps while signing in | One request; button shows "Signing in…" | ✅ |
 | Offline sign-in | "Couldn’t reach the account server…"; works again once online | ✅ |
 | Signup with email confirmation on | "Check your email"; no session; /profile sends you to sign-in | ✅ |
+| Guest taps Account | Sign-in form; nothing private flashes | ✅ |
+| Profile for two different accounts | Each shows only its own name/email/date | ✅ |
+| Account without a saved name | "CampusStore student" fallback | ✅ |
+| Profile while offline | "Couldn’t load your profile" + Retry; works once online | ✅ |
+| Tampered / deleted session | "Your session has ended" + Sign in; no private data | ✅ |
 
 ## Known limitations
 - **Product and category photos are external Unsplash URLs.** On a slow connection they appear a moment after the card. If the host fails, the card keeps its layout with an empty image area.

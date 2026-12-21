@@ -1,0 +1,104 @@
+[
+  {
+    "id": "G1",
+    "name": "Guest taps Account → replaced by /signup; no email / \"Member since\" / signed-in UI ever rendered",
+    "ok": true,
+    "detail": "texts observed during the transition: [checking]"
+  },
+  {
+    "id": "G2",
+    "name": "Back from the form returns Home (the profile check was replaced, not stacked)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G3",
+    "name": "Signed in as A → profile shows A’s name, email, initials and creation date, fetched with getUser (GET /auth/v1/user)",
+    "ok": true,
+    "detail": "{\"name\":\"Asha Verma\",\"email\":\"asha.mxwzsv4s@campusstore.test\",\"since\":\"21 Dec 2026\",\"initials\":\"AV\"}"
+  },
+  {
+    "id": "G4",
+    "name": "Name edited in Supabase Auth → reopening the profile shows the new name (not a value remembered from the form)",
+    "ok": true,
+    "detail": "{\"name\":\"Asha K. Verma\",\"email\":\"asha.mxwzsv4s@campusstore.test\",\"since\":\"21 Dec 2026\",\"initials\":\"AV\"}"
+  },
+  {
+    "id": "G5",
+    "name": "\"Continue shopping\" returns Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G6",
+    "name": "Signed in as B → B’s identity only (nothing hardcoded, nothing of A)",
+    "ok": true,
+    "detail": "{\"name\":\"Kabir Das\",\"email\":\"kabir.mxwzsv4s@campusstore.test\",\"since\":\"21 Dec 2026\",\"initials\":\"KD\"}"
+  },
+  {
+    "id": "G7",
+    "name": "Account without full_name → \"CampusStore student\" + \"No name saved…\", initials from the email",
+    "ok": true,
+    "detail": "{\"name\":\"CampusStore student\",\"email\":\"nometa.mxwzsv4s@campusstore.test\",\"since\":\"21 Dec 2026\",\"initials\":\"N\"}"
+  },
+  {
+    "id": "G8",
+    "name": "While checking: neutral spinner only — no name, email or date on screen",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G9",
+    "name": "Leaving while getUser is pending: the late answer changes nothing (still Home, no profile rendered, no errors)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G10",
+    "name": "Offline → \"Couldn’t load your profile\" + Retry, no private details; back online Retry shows the profile",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G11",
+    "name": "Tampered access token → \"Your session has ended\" + Sign in; no name/email shown; the dead session is removed",
+    "ok": true,
+    "detail": "session keys after: 0"
+  },
+  {
+    "id": "G12",
+    "name": "\"Sign in\" from that state opens the sign-in form",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G13",
+    "name": "Account deleted in Supabase while signed in → \"Your session has ended\", nothing private rendered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G14",
+    "name": "No .env → profile says \"Accounts are unavailable\" + the configuration message; no crash, no redirect loop",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "G15",
+    "name": "user_metadata is read in code (comments excluded) in exactly one place: the display helper src/utils/profile.ts",
+    "ok": true,
+    "detail": "src/utils/profile.ts"
+  },
+  {
+    "id": "G16",
+    "name": "No password or token printed to the console",
+    "ok": true,
+    "detail": "30 lines"
+  },
+  {
+    "id": "G17",
+    "name": "No page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

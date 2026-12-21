@@ -22,45 +22,83 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-2` | Controlled search + reusable category grid | [docs/a2.md](docs/a2.md) | ✅ Done |
 | `assignment-3` | Stack + Tabs + dynamic category detail screen | [docs/a3.md](docs/a3.md) | ✅ Done |
 | `assignment-4` | Typed products + category filtering + product card | [docs/a4.md](docs/a4.md) | ✅ Done |
-| `assignment-5` | FlatList catalog + empty/invalid states + polish | | ⏳ |
+| `assignment-5` | FlatList catalog + empty/invalid states + polish | [docs/a5.md](docs/a5.md) | ✅ Done |
 
-## Latest change (A4)
-- Added a typed `Product` model with 23 campus products, linked to categories by `categoryId`.
-- Added a reusable `ProductCard` with a typed `onAdd` callback.
-- Category screens show `products.filter(p => p.categoryId === id)` in a two-column grid.
-- ADD shows a product-specific "cart coming soon" alert.
+## Latest change (A5)
+- Category products render in a two-column `FlatList` (`numColumns={2}`, `columnWrapperStyle`) with a header showing the count.
+- A valid empty category and an invalid category ID now show different screens.
+- Odd counts keep equal-width cards.
 
-Full details are in [docs/a4.md](docs/a4.md).
+Full details are in [docs/a5.md](docs/a5.md).
 
 ## Navigation flow
 ```text
 Root Stack (src/app/_layout.tsx)
-├── (tabs) ── Home (index.tsx) ── tap category → /category/[id]
-│          └─ Explore (explore.tsx)
-└── category/[id].tsx  (header Back → Home)
+├── (tabs)
+│   ├── Home (index.tsx) ── search preview · category grid ── tap → /category/[id]
+│   └── Explore (explore.tsx)
+└── category/[id].tsx
+      ├── found + products → FlatList grid (header: name + count), ADD → alert
+      ├── found, no products → ListEmptyComponent ("No products here yet")
+      └── not found → "Category not found" + Back to Home
+```
+
+## TypeScript models
+```ts
+// src/data/categories.ts
+export type Category = { id: string; name: string; image: string };
+
+// src/data/products.ts — categoryId → Category.id (one category, many products)
+export type Product = {
+  id: string;
+  categoryId: string;
+  name: string;
+  price: number;    // rupees; ₹ is added in the UI
+  quantity: string; // pack size, e.g. "750 ml · with clip"
+  image: string;
+};
 ```
 
 ## Folder tree
 ```text
 src/
   app/
-    _layout.tsx        # root Stack (A3)
+    _layout.tsx        # root Stack
     (tabs)/
-      _layout.tsx      # tab navigator: Home / Explore (A3)
-      index.tsx        # CampusStore Home
+      _layout.tsx      # tab navigator: Home / Explore
+      index.tsx        # Home: header, controlled search, category grid
       explore.tsx      # Explore tab
     category/
-      [id].tsx         # one dynamic category screen (A3)
+      [id].tsx         # dynamic category screen: FlatList, empty + not-found states
   components/
-    CategoryCard.tsx   # reusable category tile (A2)
-    ProductCard.tsx    # reusable product tile with onAdd (A4)
+    CategoryCard.tsx   # reusable category tile
+    ProductCard.tsx    # reusable product tile with onAdd
   data/
-    categories.ts      # Category type + campus categories (A2)
-    products.ts        # Product type + campus products (A4)
+    categories.ts      # Category type + 5 campus categories
+    products.ts        # Product type + 23 campus products
   utils/
     show-alert.ts      # Alert.alert on iOS/Android
     show-alert.web.ts  # browser dialog on web
   constants/
     theme.ts           # Brand palette
-docs/                  # per-milestone notes + screenshots
+docs/                  # per-milestone notes, screenshots
 ```
+
+## Test scenarios (A1–A5)
+| Scenario | Expected | Result |
+| --- | --- | --- |
+| Open the app | Home with header, search, category grid | ✅ |
+| Type "  desk lamp " | "Searching for: “desk lamp”" + ✕ clear button; data not filtered | ✅ |
+| Tap ✕ | Input empty, preview and ✕ gone | ✅ |
+| Tap each of the 5 categories | `/category/<id>` with its own title and only its products | ✅ |
+| Odd product count (Bottles & Flasks: 3) | Last card stays half width; header says 3 | ✅ |
+| ADD on any product | Alert naming that product and price; no cart | ✅ |
+| Valid category with no products (temporary test record) | "No products here yet" | ✅ |
+| `/category/999` | "Category not found" + Back to Home | ✅ |
+| Header Back / tabs | Back returns Home; Explore ↔ Home | ✅ |
+| 320 × 568 phone | Readable, two columns, scrolls | ✅ |
+
+## Screenshots
+| Home | Category grid | Empty category | Invalid ID |
+| --- | --- | --- | --- |
+| <img src="docs/a2-search-and-grid.png" width="190" alt="Home" /> | <img src="docs/a5-flatlist-odd-count.png" width="190" alt="Category grid" /> | <img src="docs/a5-empty-category.png" width="190" alt="Empty category" /> | <img src="docs/a5-invalid-category.png" width="190" alt="Invalid category" /> |

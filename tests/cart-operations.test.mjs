@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addProduct, countOf, decrementProduct } from '../src/context/cart-operations.ts';
+import { addProduct, cartTotals, countOf, decrementProduct } from '../src/context/cart-operations.ts';
 
 // Products shaped exactly like the normalised Supabase rows (string ids, number prices).
 const notebook50 = { id: '27', name: 'Spiral Notebook', image: 'x', category_id: '14', quantity: 'A5 · 100 pages', price: 50 };
@@ -77,4 +77,26 @@ test('functional updates: five queued plus taps after ADD give 6', () => {
   const final = updaters.reduce((state, update) => update(state), addProduct([], notebook50));
   assert.equal(countOf(final, '27'), 6);
   assert.equal(final.length, 1);
+});
+
+// ---------------- A13: derived totals ----------------
+const pen30 = { id: '28', name: 'Ball Pen', image: 'x', category_id: '14', quantity: 'Single pen', price: 30 };
+
+test('two ₹50 notebooks + one ₹30 pen → 3 items, ₹130.00 (2 rows)', () => {
+  const items = addProduct(addProduct(addProduct([], notebook50), notebook50), pen30);
+  assert.deepEqual(cartTotals(items), { totalItems: 3, totalAmount: 130 });
+  assert.equal(items.length, 2);
+  assert.equal(cartTotals(items).totalAmount.toFixed(2), '130.00');
+});
+
+test('decrease the notebook once → 2 items, ₹80.00', () => {
+  const items = decrementProduct(addProduct(addProduct(addProduct([], notebook50), notebook50), pen30), '27');
+  assert.deepEqual(cartTotals(items), { totalItems: 2, totalAmount: 80 });
+});
+
+test('remove every unit → totals 0 (the bar hides at totalItems 0)', () => {
+  let items = addProduct(addProduct([], notebook50), pen30);
+  items = decrementProduct(decrementProduct(items, '27'), '28');
+  assert.deepEqual(cartTotals(items), { totalItems: 0, totalAmount: 0 });
+  assert.deepEqual(cartTotals([]), { totalItems: 0, totalAmount: 0 });
 });

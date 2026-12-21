@@ -1,0 +1,19 @@
+✔ starts empty: count of anything is 0 (0.61625ms)
+✔ adding a ₹50 notebook twice gives ONE row with count 2 (0.221833ms)
+✔ same display name, different id → two independent rows (0.084542ms)
+✔ add never mutates the previous array or its rows (0.10925ms)
+✔ package quantity is not the cart count (0.071042ms)
+✔ ADD → 1 → plus → 2 → minus → 1 → minus → row removed (ADD again) (0.106625ms)
+✔ decrementing an unknown id is a no-op: same array, other rows unchanged (0.708084ms)
+✔ decrement only touches its own row and never mutates (0.188667ms)
+✔ functional updates: five queued plus taps after ADD give 6 (0.153125ms)
+✔ two ₹50 notebooks + one ₹30 pen → 3 items, ₹130.00 (2 rows) (0.2245ms)
+✔ decrease the notebook once → 2 items, ₹80.00 (0.092833ms)
+✔ remove every unit → totals 0 (the bar hides at totalItems 0) (0.077291ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

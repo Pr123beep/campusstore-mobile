@@ -3,9 +3,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import CartTestCount from '@/components/CartTestCount';
+import FloatingCartBar, { FLOATING_CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
 import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import { supabase, supabaseConfigError } from '@utils/supabase';
@@ -49,6 +50,7 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { totalItems } = useCart(); // only to reserve room for the floating bar
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<LoadResult | null>(null);
   const requestKey = `${id}#${attempt}`;
@@ -180,23 +182,24 @@ export default function CategoryScreen() {
         keyExtractor={(cell) => cell.key}
         numColumns={2}
         columnWrapperStyle={styles.row}
-        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[
+          styles.listContent,
+          // room for the floating bar, so the last product can scroll clear of it
+          { paddingBottom: insets.bottom + (totalItems > 0 ? FLOATING_CART_BAR_SPACE : 24) },
+        ]}
         renderItem={({ item }) => (
           <View style={styles.cell}>
             {item.product ? <ProductCard product={item.product} /> : null}
           </View>
         )}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <View style={styles.hero}>
-              <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
-              <View style={styles.heroText}>
-                <Text style={styles.heading}>{category.name}</Text>
-                {/* counts real products only, never the filler cell */}
-                <Text style={styles.subheading}>{countLabel}</Text>
-              </View>
+          <View style={styles.hero}>
+            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
+            <View style={styles.heroText}>
+              <Text style={styles.heading}>{category.name}</Text>
+              {/* counts real products only, never the filler cell */}
+              <Text style={styles.subheading}>{countLabel}</Text>
             </View>
-            <CartTestCount />
           </View>
         }
         ListEmptyComponent={
@@ -211,6 +214,8 @@ export default function CategoryScreen() {
           </View>
         }
       />
+      {/* same reusable summary as Home; hidden while the cart is empty */}
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }
@@ -235,13 +240,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
   },
-  header: {
-    marginBottom: 16,
-  },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+    marginBottom: 16,
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,

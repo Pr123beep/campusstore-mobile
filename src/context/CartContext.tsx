@@ -1,12 +1,14 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-import { addProduct, countOf, decrementProduct } from '@/context/cart-operations';
+import { addProduct, cartTotals, countOf, decrementProduct } from '@/context/cart-operations';
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
 // What every screen can read and call through useCart().
 type CartContextType = {
   cartItems: CartItem[];
+  totalItems: number; // derived: sum of counts
+  totalAmount: number; // derived: sum of price × count
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
@@ -24,6 +26,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // The only cart state in the app. It starts empty and lives in memory.
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
+  // Recalculated from cartItems on every render. There is deliberately no useState for totals:
+  // a second piece of state could be forgotten in one update and drift out of sync.
+  const { totalItems, totalAmount } = cartTotals(cartItems);
+
   // Functional update: React passes the latest rows, so quick repeated taps never work from an
   // old copy, and addProduct returns a new array instead of changing the old one.
   const addToCart = (product: Product) => {
@@ -38,7 +44,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, decrementQuantity, getProductCount }}>{children}</CartContext.Provider>
+    <CartContext.Provider
+      value={{ cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }}>
+      {children}
+    </CartContext.Provider>
   );
 }
 

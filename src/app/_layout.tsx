@@ -39,6 +39,7 @@ export default function RootLayout() {
           }}>
           {/* title is what the Back button on detail screens reads: "Home". */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+          <Stack.Screen name="cart" options={{ title: 'My Cart' }} />
         </Stack>
       </ThemeProvider>
     </CartProvider>

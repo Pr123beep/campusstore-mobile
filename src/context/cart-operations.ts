@@ -32,3 +32,14 @@ export function decrementProduct(items: CartItem[], productId: string): CartItem
     .map((item) => (item.product.id === productId ? { ...item, count: item.count - 1 } : item))
     .filter((item) => item.count > 0);
 }
+
+/**
+ * Totals are DERIVED from the rows every time they are needed, never stored separately:
+ * - totalItems: units, so 2 notebooks + 1 pen = 3 (but only 2 rows)
+ * - totalAmount: sum of price × count for every row
+ */
+export function cartTotals(items: CartItem[]): { totalItems: number; totalAmount: number } {
+  const totalItems = items.reduce((sum, item) => sum + item.count, 0);
+  const totalAmount = items.reduce((sum, item) => sum + item.product.price * item.count, 0);
+  return { totalItems, totalAmount };
+}

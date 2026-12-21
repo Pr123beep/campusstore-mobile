@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CartTestCount from '@/components/CartTestCount';
 import CategoryCard from '@/components/CategoryCard';
+import FloatingCartBar, { FLOATING_CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import { supabase, supabaseConfigError } from '@utils/supabase';
 
@@ -92,6 +93,8 @@ export default function HomeScreen() {
   const trimmedQuery = searchQuery.trim();
 
   const router = useRouter();
+  // Only used to make room for the floating bar; the bar reads its own totals.
+  const { totalItems } = useCart();
 
   // One dynamic route serves every category: /category/1, /category/2, ...
   // push() runs inside the press callback, so navigation only happens when a card is tapped.
@@ -105,7 +108,11 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          // while the cart bar floats above the tab bar, the last card must still scroll clear of it
+          totalItems > 0 && { paddingBottom: 100 + FLOATING_CART_BAR_SPACE },
+        ]}
         keyboardShouldPersistTaps="handled">
         {/* ---------- Header ---------- */}
         <View style={styles.header}>
@@ -170,9 +177,6 @@ export default function HomeScreen() {
           </Text>
         ) : null}
 
-        {/* A11 testing aid: the shared cart, visible on Home too */}
-        <CartTestCount />
-
         {/* ---------- Shop by Category ---------- */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
@@ -228,6 +232,9 @@ export default function HomeScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {/* Hidden while the cart is empty; floats above the tab bar otherwise */}
+      <FloatingCartBar aboveTabBar />
     </SafeAreaView>
   );
 }

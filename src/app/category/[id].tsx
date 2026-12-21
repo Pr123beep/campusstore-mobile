@@ -1,9 +1,12 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { Brand } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
+import { showAlert } from '@/utils/show-alert';
 
 // One dynamic screen for every category. The file name [id] makes `id` a route parameter:
 // /category/1 → id = '1', /category/4 → id = '4', /category/999 → id = '999'.
@@ -13,6 +16,13 @@ export default function CategoryScreen() {
 
   // find returns the one matching category, or undefined when the id is unknown.
   const category = categories.find((item) => item.id === id);
+  // filter keeps every product linked to this category (zero, one or many).
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // Placeholder only: there is no cart yet, so ADD just confirms which product was pressed.
+  const handleAdd = (product: Product) => {
+    showAlert('Cart coming soon', `${product.name} (₹${product.price}) can be added once the cart arrives.`);
+  };
 
   // Opened from a deep link there is no screen to go back to, so fall back to Home.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -23,23 +33,26 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.hero}>
             <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
             <View style={styles.heroText}>
               <Text style={styles.heading}>{category.name}</Text>
-              <Text style={styles.subheading}>Category ID: {category.id}</Text>
+              <Text style={styles.subheading}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderTitle}>Products are coming next</Text>
-            <Text style={styles.placeholderText}>
-              The {category.name.toLowerCase()} shelf is being stocked. Products for this category
-              arrive in the next update.
-            </Text>
+          {/* ScrollView + map for now; A5 swaps this for a FlatList. id is the stable key. */}
+          <View style={styles.grid}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.cell}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <View style={styles.notFound}>
           <Text style={styles.notFoundEmoji}>🔎</Text>
@@ -68,6 +81,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+    paddingBottom: 32,
     gap: 16,
   },
   hero: {
@@ -99,24 +113,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Brand.textMuted,
   },
-  placeholder: {
-    padding: 20,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: Brand.border,
-    backgroundColor: Brand.card,
-    gap: 6,
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6, // cancels the cell padding so cards line up with the header
+    rowGap: 12,
   },
-  placeholderTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: Brand.navy,
-  },
-  placeholderText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: Brand.textMuted,
+  cell: {
+    width: '50%', // two cards per row
+    paddingHorizontal: 6,
   },
   notFound: {
     flex: 1,

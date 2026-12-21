@@ -37,6 +37,10 @@ export const Brand = {
   textDark: '#1F2937',
   textMuted: '#5B6475',
   textSubtle: '#8A93A6',
+  // ADD button. Dark enough for white text (AA contrast).
+  green: '#15803D',
+  greenPressed: '#166534',
+  greenTint: '#E9F7EE',
 } as const;
 
 export const Fonts = Platform.select({

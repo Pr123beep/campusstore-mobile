@@ -21,14 +21,16 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-1` | Static home shell | [docs/a1.md](docs/a1.md) | ✅ Done |
 | `assignment-2` | Controlled search + reusable category grid | [docs/a2.md](docs/a2.md) | ✅ Done |
 | `assignment-3` | Stack + Tabs + dynamic category detail screen | [docs/a3.md](docs/a3.md) | ✅ Done |
-| `assignment-4` | Typed products + category filtering + product card | | ⏳ |
+| `assignment-4` | Typed products + category filtering + product card | [docs/a4.md](docs/a4.md) | ✅ Done |
 | `assignment-5` | FlatList catalog + empty/invalid states + polish | | ⏳ |
 
-## Latest change (A3)
-- A root `Stack` now wraps a `(tabs)` group (Home / Explore).
-- Tapping a category pushes the single dynamic route `category/[id]`. It finds the category by ID, shows its name with a "Products are coming next" placeholder, and shows "Category not found" for unknown IDs.
+## Latest change (A4)
+- Added a typed `Product` model with 23 campus products, linked to categories by `categoryId`.
+- Added a reusable `ProductCard` with a typed `onAdd` callback.
+- Category screens show `products.filter(p => p.categoryId === id)` in a two-column grid.
+- ADD shows a product-specific "cart coming soon" alert.
 
-Full details are in [docs/a3.md](docs/a3.md).
+Full details are in [docs/a4.md](docs/a4.md).
 
 ## Navigation flow
 ```text
@@ -51,8 +53,10 @@ src/
       [id].tsx         # one dynamic category screen (A3)
   components/
     CategoryCard.tsx   # reusable category tile (A2)
+    ProductCard.tsx    # reusable product tile with onAdd (A4)
   data/
     categories.ts      # Category type + campus categories (A2)
+    products.ts        # Product type + campus products (A4)
   utils/
     show-alert.ts      # Alert.alert on iOS/Android
     show-alert.web.ts  # browser dialog on web

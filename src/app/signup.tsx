@@ -64,15 +64,23 @@ export default function AccountFormScreen() {
   const router = useRouter();
   const headerHeight = useHeaderHeight();
   // /signup?mode=signin opens straight in sign-in mode; anything else starts in signup mode.
-  const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
+  const { mode: modeParam, signedOut } = useLocalSearchParams<{ mode?: string; signedOut?: string }>();
 
   const [mode, setMode] = useState<AuthMode>(modeParam === 'signin' ? 'signin' : 'signup');
   const [values, setValues] = useState<AuthFormValues>(EMPTY_AUTH_FORM);
   // Errors stay hidden until the first submit, then follow every keystroke so they clear as soon
   // as the field is fixed.
   const [showErrors, setShowErrors] = useState(false);
-  // "Check your email" after a signup that returned no session. Never contains the password.
-  const [notice, setNotice] = useState<string | null>(null);
+  // "Check your email" after a signup that returned no session, or the A19 note after a sign-out
+  // the server could not confirm. Never contains the password.
+  const [notice, setNotice] = useState<{ title: string; text: string } | null>(() =>
+    signedOut === 'partial'
+      ? {
+          title: 'Signed out on this device',
+          text: 'The account server couldn’t be reached, so the session could not be revoked there. It will expire on its own.',
+        }
+      : null
+  );
   // What the auth server (or the network) said, in one short sentence.
   const [authError, setAuthError] = useState<string | null>(null);
   // `pending` drives the UI; `inFlight` is the real guard. A ref changes synchronously, so a second
@@ -170,9 +178,10 @@ export default function AccountFormScreen() {
     } else if (outcome.kind === 'needs-confirmation') {
       clearPasswords();
       setShowErrors(false);
-      setNotice(
-        `We sent a confirmation link to ${payload.email}. Open it, then sign in. You are not signed in yet.`
-      );
+      setNotice({
+        title: 'Check your email',
+        text: `We sent a confirmation link to ${payload.email}. Open it, then sign in. You are not signed in yet.`,
+      });
     } else {
       setAuthError(outcome.message); // stay on the form; nothing is granted
     }
@@ -314,8 +323,8 @@ export default function AccountFormScreen() {
 
             {notice ? (
               <View style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                <Text style={styles.noticeTitle}>Check your email</Text>
-                <Text style={styles.noticeText}>{notice}</Text>
+                <Text style={styles.noticeTitle}>{notice.title}</Text>
+                <Text style={styles.noticeText}>{notice.text}</Text>
               </View>
             ) : null}
 

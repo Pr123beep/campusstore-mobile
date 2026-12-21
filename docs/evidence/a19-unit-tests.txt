@@ -1,0 +1,60 @@
+
+> campusstore-mobile@1.0.0 test:cart
+> node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs
+
+✔ a response with a real session is signed in (both modes) (1.172584ms)
+✔ signup that returns a user but no session needs confirmation — it is NOT signed in (0.108375ms)
+✔ an empty or malformed session never counts (0.19375ms)
+✔ an error always wins, even if data is present (0.209125ms)
+✔ wrong password does not say which half was wrong (0.178792ms)
+✔ network failures get one concise message (0.088417ms)
+✔ known server codes map to short, specific messages (0.163958ms)
+✔ unknown errors fall back to a generic message that never echoes server text (0.083583ms)
+✔ a complete signup form and a complete sign-in form are valid (2.0075ms)
+✔ blank submissions are blocked in both modes (0.396708ms)
+✔ whitespace-only name and email count as blank (0.242667ms)
+✔ malformed emails are blocked, reasonable ones pass (0.306708ms)
+✔ email is checked after trimming, so surrounding spaces are fine (0.21175ms)
+✔ signup password: 7 characters is too short, exactly 8 passes (0.174792ms)
+✔ password length is never measured after trimming (0.193916ms)
+✔ an emoji counts as one character (0.145875ms)
+✔ confirmation must match exactly: case and trailing spaces matter (0.1195ms)
+✔ sign-in never asks for a name or a confirmation, and has no length rule (0.1875ms)
+✔ the first invalid field follows screen order (0.138208ms)
+✔ payload trims name and email but never the password (0.113625ms)
+✔ starts empty: count of anything is 0 (1.041459ms)
+✔ adding a ₹50 notebook twice gives ONE row with count 2 (0.279084ms)
+✔ same display name, different id → two independent rows (0.106875ms)
+✔ add never mutates the previous array or its rows (0.138166ms)
+✔ package quantity is not the cart count (0.10425ms)
+✔ ADD → 1 → plus → 2 → minus → 1 → minus → row removed (ADD again) (0.12475ms)
+✔ decrementing an unknown id is a no-op: same array, other rows unchanged (0.749292ms)
+✔ decrement only touches its own row and never mutates (0.1675ms)
+✔ functional updates: five queued plus taps after ADD give 6 (1.702041ms)
+✔ two ₹50 notebooks + one ₹30 pen → 3 items, ₹130.00 (2 rows) (0.427333ms)
+✔ decrease the notebook once → 2 items, ₹80.00 (0.128334ms)
+✔ remove every unit → totals 0 (the bar hides at totalItems 0) (0.145375ms)
+✔ ₹80 × 2 and ₹25 × 3 → 5 units, 2 rows, ₹235.00 (0.073ms)
+✔ remove the ₹80 row → ₹75.00 remains, the eraser row untouched (0.242625ms)
+✔ remove with an unknown id changes nothing (same array) (0.078792ms)
+✔ a price changed in the database reaches the cart row; the count stays (0.211917ms)
+✔ nothing changed → the same array (no re-render, no loop) (0.068666ms)
+✔ cart amounts: two decimals (0.646708ms)
+✔ amounts of ₹1,000 and more use Indian digit grouping (0.219125ms)
+✔ floating-point sums still print cleanly (0.093333ms)
+✔ shelf prices stay short (0.0965ms)
+✔ item counts (0.0765ms)
+✔ a complete user shows name, email, initials and the creation date (2.558584ms)
+✔ missing, blank or non-string full_name falls back safely (0.2465ms)
+✔ missing or broken dates give null instead of "Invalid Date" (0.102417ms)
+✔ missing email still renders (0.091333ms)
+✔ initials: extra spaces, middle names, lower case and non-Latin names (0.173917ms)
+✔ getUser errors: network → Retry, invalid session → Sign in again (0.287291ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.2545

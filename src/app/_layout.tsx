@@ -2,6 +2,7 @@ import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import SessionLifecycle from '@/components/SessionLifecycle';
 import { Brand } from '@/constants/theme';
 import { CartProvider } from '@/context/CartContext';
 
@@ -23,10 +24,12 @@ const campusStoreTheme = {
 // Root Stack: the (tabs) group (Home / Explore) is its first screen, and detail screens such as
 // category/[id] are pushed on top of it, so they get a header with a Back button.
 // CartProvider wraps the whole Stack exactly once, so every screen shares one basket and it is not
-// reset when a screen is pushed or popped.
+// reset when a screen is pushed or popped. SessionLifecycle (A19) sits inside it: it runs the native
+// token-refresh lifecycle and empties the basket on every sign-out.
 export default function RootLayout() {
   return (
     <CartProvider>
+      <SessionLifecycle />
       <ThemeProvider value={campusStoreTheme}>
         <AnimatedSplashOverlay />
         <Stack

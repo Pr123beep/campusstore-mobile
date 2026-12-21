@@ -56,10 +56,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prev) => removeProduct(prev, productId));
   };
 
-  // Empty the whole basket (the cart screen asks for confirmation first).
-  const clearCart = () => {
+  // Empty the whole basket: the cart screen's Clear cart (after confirmation), and every sign-out
+  // (A19), so the next person on this device never sees the previous shopper's selection.
+  // useCallback keeps it stable for the auth listener in SessionLifecycle.
+  const clearCart = useCallback(() => {
     setCartItems([]);
-  };
+  }, []);
 
   // Called by a category screen after it loads products from Supabase: rows for those products
   // pick up the latest price/name/image. useCallback keeps it stable for the screen's effect.

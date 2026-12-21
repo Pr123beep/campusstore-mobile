@@ -80,22 +80,21 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-16` | Signup / sign-in form with validation | [docs/a16.md](docs/a16.md) | ✅ Done |
 | `assignment-17` | Form connected to Supabase Auth | [docs/a17.md](docs/a17.md) | ✅ Done |
 | `assignment-18` | Protected profile screen | [docs/a18.md](docs/a18.md) | ✅ Done |
+| `assignment-19` | Session persistence and logout | [docs/a19.md](docs/a19.md) | ✅ Done |
 
-## Latest change (A18)
-- **Account (👤) on Home now opens `/profile`.**
-  - The screen checks the stored session (`getSession`). A guest is replaced onto the sign-in form, and nothing private is rendered while checking.
-  - With a session, it asks the auth server for the user (`getUser`).
-- **What the profile shows**: the server-confirmed name (`user_metadata.full_name`), email, initials and "Member since" date, with safe fallbacks when the name or date is missing.
-- **Distinct failure states**:
-  - missing `.env` → "Accounts are unavailable";
-  - offline → Retry;
-  - expired, tampered or deleted session → "Your session has ended" + Sign in, and the dead session is removed.
+## Latest change (A19)
+- **Stays signed in after the app is closed.** The SDK keeps its session in AsyncStorage on iOS/Android and localStorage on web, with `persistSession` and `autoRefreshToken` on.
+  - On native, token refresh starts and stops with the app's foreground state; the AppState listener is removed on cleanup.
+- **Sign out** (`signOut({ scope: 'local' })`):
+  - disabled while running;
+  - checks that the session is really gone before reporting success;
+  - clears the basket and replaces the route with `/signup`.
+- **No old profile after sign-out**: Back, deep links and another tab signing out can't bring it back. A second account sees only its own identity.
+- **Session ≠ basket**: the session persists across restarts, the basket (memory) does not.
+- **Fixed (web)**: screens opened for the first time while offline failed to load their code. Route splitting on web is now off.
+- Previous milestone: [A18, protected profile](docs/a18.md).
 
-  No old profile data survives a failure.
-- **Metadata is display-only**; permissions stay in the database (RLS).
-- Previous milestone: [A17, Supabase Auth](docs/a17.md).
-
-Full details are in [docs/a18.md](docs/a18.md).
+Full details are in [docs/a19.md](docs/a19.md).
 
 ## Cart (A11–A15)
 ```ts
@@ -193,6 +192,7 @@ src/
     QuantitySelector.tsx # ADD ↔ − count + from the shared cart
     FloatingCartBar.tsx  # derived count + amount, View Cart → /cart
     CartItemCard.tsx   # one cart row: pack size, unit price × count, line total, Remove
+    SessionLifecycle.tsx # native token refresh ↔ AppState; empties the basket on SIGNED_OUT
   types/
     category.ts        # Category
     product.ts         # Product
@@ -262,12 +262,17 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | Account without a saved name | "CampusStore student" fallback | ✅ |
 | Profile while offline | "Couldn’t load your profile" + Retry; works once online | ✅ |
 | Tampered / deleted session | "Your session has ended" + Sign in; no private data | ✅ |
+| Reload / reopen while signed in | Still signed in; basket empty (memory only) | ✅ |
+| Sign out | One local sign-out; basket cleared; Back / deep link can't show the profile | ✅ |
+| A signs out, B signs in (same device) | Only B's identity is ever shown | ✅ |
+| Sign-out fails / offline sign-out | Error without false success / honest "signed out on this device" | ✅ |
 
 ## Known limitations
 - **Product and category photos are external Unsplash URLs.** On a slow connection they appear a moment after the card. If the host fails, the card keeps its layout with an empty image area.
 - **Offline errors take about 7 s to appear**, because supabase-js retries a failed GET 3 times.
 - **Changes in Supabase show up the next time a screen opens**; there is no realtime subscription.
-- **The cart lives in memory**, so a cold restart or full reload empties it. There's no persistence yet.
+- **The cart lives in memory**, so a cold restart or full reload empties it. The *session* does persist (A19): persisting the session and persisting the basket are separate decisions.
+- **AsyncStorage is unencrypted.** The classroom session setup is not a complete production security solution. Production would add encrypted refresh-token storage and stricter session lifetimes.
 
 ## Screenshots
 | Live Home | Live category (odd count) | Empty category | Not found | Request failure |

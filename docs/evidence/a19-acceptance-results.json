@@ -1,0 +1,122 @@
+[
+  {
+    "id": "H1",
+    "name": "After sign-in the only stored auth item is the SDK’s own session key (no extra copies of tokens, no isLoggedIn flag)",
+    "ok": true,
+    "detail": "{\"local\":[\"sb-127-auth-token\"],\"session\":[],\"cookies\":\"\"}"
+  },
+  {
+    "id": "H2",
+    "name": "Full reload (app restart) → Account opens A’s profile without signing in again; the session persisted",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H3",
+    "name": "Basket vs session: the in-memory basket is empty after the restart, the session is not",
+    "ok": true,
+    "detail": "basket before 2 items, ₹144.00 → after reload hidden"
+  },
+  {
+    "id": "H4",
+    "name": "Tab closed and reopened → /profile still shows A (session survives closing the app)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H5",
+    "name": "Expired access token → the SDK refreshes it (grant_type=refresh_token) and the profile still loads",
+    "ok": true,
+    "detail": "refresh calls 0 → 1"
+  },
+  {
+    "id": "H6",
+    "name": "Sign out: button disabled while pending → one POST /logout?scope=local → replaced by /signup; no session left on the device",
+    "ok": true,
+    "detail": "logout calls [\"local\"]; pending disabled true; basket before 2 items, ₹144.00"
+  },
+  {
+    "id": "H7",
+    "name": "The server session was revoked too (auth.sessions for A: before → after)",
+    "ok": true,
+    "detail": "2 → 1"
+  },
+  {
+    "id": "H8",
+    "name": "After sign-out the basket is empty (bar hidden) and the catalogue still loads for a guest",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H9",
+    "name": "/cart after sign-out says \"Your cart is empty\"",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H10",
+    "name": "Browser Back ×4 and a /profile deep link never show A’s data; the deep link lands on /signup",
+    "ok": true,
+    "detail": "/cart → /category/1 → / → /signup"
+  },
+  {
+    "id": "H11",
+    "name": "Same device: A signs out, B signs in → profile shows only B; A’s name/email never rendered after the sign-out",
+    "ok": true,
+    "detail": "leaks: []"
+  },
+  {
+    "id": "H12",
+    "name": "Sign-out failure (storage error) → \"Couldn’t sign out. You are still signed in…\"; stays on /profile; never claims success",
+    "ok": true,
+    "detail": "{\"url\":\"http://localhost:8081/profile\",\"keys\":1,\"stillShowsB\":true}"
+  },
+  {
+    "id": "H13",
+    "name": "Guest catalogue stays reachable after the failed sign-out",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H14",
+    "name": "Offline sign-out → this device is signed out (no stored session) and the form says the server could not be told; the server session remains until it expires",
+    "ok": true,
+    "detail": "server sessions 2 → 2"
+  },
+  {
+    "id": "H15",
+    "name": "Signing out in another tab → this tab’s open profile is dropped and replaced by /signup",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H20",
+    "name": "Web, offline, screens never opened in this page load: profile → Sign out → /signup, and Home → Account → /signup both render (no \"Failed to fetch\" route-code error)",
+    "ok": true,
+    "detail": "{\"ok1\":true,\"overlay1\":false,\"ok2\":true,\"overlay2\":false}"
+  },
+  {
+    "id": "H16",
+    "name": "Native config: AsyncStorage adapter + persistSession + autoRefreshToken (web keeps localStorage); AppState listener with remove() on cleanup",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H17",
+    "name": "App code never writes tokens/passwords to storage itself (no setItem calls anywhere in src/ or utils/)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "H18",
+    "name": "No password or token printed to the console",
+    "ok": true,
+    "detail": "74 lines"
+  },
+  {
+    "id": "H19",
+    "name": "No page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

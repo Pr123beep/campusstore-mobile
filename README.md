@@ -14,66 +14,38 @@ Then scan the QR code with **Expo Go** (Android/iOS), or press `i` for the iOS s
 
 ## Milestones
 
-| Tag | Milestone | Status |
-| --- | --- | --- |
-| `assignment-1` | Static home shell | ✅ Done |
-| `assignment-2` | Controlled search + reusable category grid | ⏳ |
-| `assignment-3` | Stack + Tabs + dynamic category detail screen | ⏳ |
-| `assignment-4` | Typed products + category filtering + product card | ⏳ |
-| `assignment-5` | FlatList catalog + empty/invalid states + polish | ⏳ |
+Each milestone has its own notes page with what changed, the concepts used, test results, screenshots and a demo.
 
----
+| Tag | Milestone | Notes | Status |
+| --- | --- | --- | --- |
+| `assignment-1` | Static home shell | [docs/a1.md](docs/a1.md) | ✅ Done |
+| `assignment-2` | Controlled search + reusable category grid | [docs/a2.md](docs/a2.md) | ✅ Done |
+| `assignment-3` | Stack + Tabs + dynamic category detail screen | | ⏳ |
+| `assignment-4` | Typed products + category filtering + product card | | ⏳ |
+| `assignment-5` | FlatList catalog + empty/invalid states + polish | | ⏳ |
 
-## Assignment 1: Foundation (CampusStore Home)
+## Latest change (A2)
+- Search is now a controlled input, with a ✕ clear button and a "Searching for: …" preview.
+- Categories come from `src/data/categories.ts` and render through a reusable `CategoryCard` in a wrapping 3-column grid.
+- Tapping a card shows an alert with that category's name.
 
-### What changed
-- Replaced the Expo starter home screen with the **CampusStore Home** screen (`src/app/index.tsx`).
-- **Header** (navy card) with:
-  - a horizontal row (`flexDirection: 'row'`): "CS" logo badge, app name **CampusStore**, and tagline *"Ready for your next class"*
-  - campus location row: 📍 *North Campus · Hostel Block C*
-  - a wrapping row of info pills ("Open 8 AM – 11 PM", "Student prices")
-- **Search bar**: a `TextInput` with the placeholder *"Search notebooks, snacks, bottles…"* (uncontrolled for now; state comes in A2).
-- **Shop by Category** section with title and introductory text (category cards come in A2).
-- An "Exam week tip" card at the bottom so the page has enough content to scroll.
-- App display name set to **CampusStore**, light appearance (`app.json`).
-- Web tab bar (`src/components/app-tabs.web.tsx`): moved to the bottom like the phone tab bar, renamed to CampusStore, removed the starter "Docs" link.
+Full details are in [docs/a2.md](docs/a2.md).
 
-### Concepts used (Class 1)
-| Concept | Where |
-| --- | --- |
-| `SafeAreaView` | Wraps the screen (`edges={['top','left','right']}`) so nothing goes under the notch/status bar |
-| `ScrollView` | Whole page scrolls, so it stays usable on small phones and when the keyboard is open |
-| `View` / `Text` | All text is inside `<Text>`; no raw strings inside `<View>` |
-| `TextInput` | Search bar with placeholder, `returnKeyType="search"`, accessibility label |
-| Flexbox | `flexDirection: 'row'` for brand, location, pill and search rows; `flex: 1` so text wraps; `flexWrap` on pills; `gap` for spacing |
-| `StyleSheet.create` | All styles are in one `styles` object: padding, alignment, background colours, font sizes, contrast |
-
-### Folder tree (A1)
+## Folder tree
 ```text
 src/
   app/
-    _layout.tsx      # root layout (native tabs: Home / Explore)
-    index.tsx        # CampusStore Home  ← A1 work
-    explore.tsx      # Explore tab (Expo starter, kept for A3)
-  components/        # starter components (tabs, themed text/view)
+    _layout.tsx        # root layout (native tabs: Home / Explore)
+    index.tsx          # CampusStore Home
+    explore.tsx        # Explore tab (Expo starter, kept for A3)
+  components/
+    CategoryCard.tsx   # reusable category tile (A2)
+  data/
+    categories.ts      # Category type + campus categories (A2)
+  utils/
+    show-alert.ts      # Alert.alert on iOS/Android (A2)
+    show-alert.web.ts  # browser dialog on web
   constants/
-    theme.ts
-docs/
-  a1-home.png
-  a1-small-phone-scrolled.png
-  a1-demo.mp4
+    theme.ts           # Brand palette
+docs/                  # per-milestone notes + screenshots
 ```
-
-### Test checklist
-- [x] App opens without a crash; header, search and category section are visible.
-- [x] On a small phone (320 × 568) the text wraps and stays readable; the page scrolls.
-- [x] Tapping the search bar focuses it; typing works.
-- [x] No raw text inside `View`; all styles come from `StyleSheet.create`.
-
-### Screenshots
-| Home (390 × 844) | Small phone, scrolled, search typed (320 × 568) |
-| --- | --- |
-| <img src="docs/a1-home.png" width="280" alt="CampusStore home screen" /> | <img src="docs/a1-small-phone-scrolled.png" width="280" alt="CampusStore home on a small phone, scrolled down with text in the search bar" /> |
-
-### Demo (45 s)
-[▶️ docs/a1-demo.mp4](docs/a1-demo.mp4): the app opens, search bar typing on a regular phone, then scrolling on a small phone.

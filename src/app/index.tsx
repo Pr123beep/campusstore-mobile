@@ -1,11 +1,25 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Assignment 1 — static CampusStore Home screen.
-// Only core components here: SafeAreaView, ScrollView, View, Text, TextInput.
+import CategoryCard from '@/components/CategoryCard';
+import { Brand } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
+import { showAlert } from '@/utils/show-alert';
+
+// CampusStore Home: the A1 header, a controlled search box and the category grid.
 // Every piece of text sits inside a <Text>, never directly inside a <View>.
 
 export default function HomeScreen() {
+  // Controlled input: the TextInput always shows searchQuery, and every keystroke updates it.
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  // Navigation is not in scope yet, so a tap only confirms which card was pressed.
+  const handleCategoryPress = (category: Category) => {
+    showAlert(category.name, `You picked ${category.name}. Its products arrive in a later update.`);
+  };
+
   return (
     // edges: keep content clear of the notch / status bar and the screen sides.
     // The bottom edge is left to the tab bar.
@@ -45,18 +59,37 @@ export default function HomeScreen() {
         </View>
 
         {/* ---------- Search ---------- */}
-        {/* Uncontrolled for now: no value/onChangeText yet (that comes in A2). */}
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
             placeholder="Search notebooks, snacks, bottles…"
             placeholderTextColor="#7A8599"
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel="Search campus essentials"
           />
+          {/* The clear button only exists while there is something to clear. */}
+          {searchQuery.length > 0 ? (
+            <Pressable
+              style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
+              onPress={() => setSearchQuery('')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          ) : null}
         </View>
+
+        {/* Preview only: the catalogue is not filtered yet. Spaces alone do not count. */}
+        {trimmedQuery.length > 0 ? (
+          <Text style={styles.searchPreview} accessibilityLiveRegion="polite">
+            Searching for: “{trimmedQuery}”
+          </Text>
+        ) : null}
 
         {/* ---------- Shop by Category ---------- */}
         <View style={styles.section}>
@@ -66,7 +99,14 @@ export default function HomeScreen() {
             stationery, snacks, study gear, water bottles and room essentials, all in one
             place on campus.
           </Text>
-          <Text style={styles.sectionNote}>Category cards are coming in the next update.</Text>
+          {/* One reusable card per category in the array; the id is the stable key. */}
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.categoryCell}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
         </View>
 
         {/* ---------- Campus tip ---------- */}
@@ -82,12 +122,12 @@ export default function HomeScreen() {
   );
 }
 
-// Colours used across the screen
-const NAVY = '#1B2A4A';
-const ORANGE = '#F59E0B';
-const PAGE_BG = '#F4F6FB';
-const TEXT_DARK = '#1F2937';
-const TEXT_MUTED = '#5B6475';
+// Colours used across the screen (shared CampusStore palette in constants/theme.ts)
+const NAVY = Brand.navy;
+const ORANGE = Brand.orange;
+const PAGE_BG = Brand.pageBackground;
+const TEXT_DARK = Brand.textDark;
+const TEXT_MUTED = Brand.textMuted;
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -195,6 +235,29 @@ const styles = StyleSheet.create({
     outlineStyle: 'solid',
     outlineWidth: 0,
   },
+  clearButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#E6EAF2',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonPressed: {
+    backgroundColor: '#D3D9E6',
+  },
+  clearText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: TEXT_MUTED,
+  },
+  searchPreview: {
+    marginTop: -8, // sits just under the search box
+    paddingHorizontal: 4,
+    fontSize: 14,
+    fontWeight: '600',
+    color: NAVY,
+  },
 
   // Shop by Category
   section: {
@@ -210,10 +273,16 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: TEXT_MUTED,
   },
-  sectionNote: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: '#8A93A6',
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 6,
+    marginHorizontal: -5, // cancels the outer cell padding so the grid lines up with the text
+    rowGap: 10,
+  },
+  categoryCell: {
+    width: '33.333%', // three cards per row
+    paddingHorizontal: 5,
   },
 
   // Tip card

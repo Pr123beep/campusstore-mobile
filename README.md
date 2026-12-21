@@ -77,16 +77,24 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-13` | Floating cart summary | [docs/a13.md](docs/a13.md) | ✅ Done |
 | `assignment-14` | Interactive cart screen | [docs/a14.md](docs/a14.md) | ✅ Done |
 | `assignment-15` | Complete and harden the shopping flow | [docs/a15.md](docs/a15.md) | ✅ Done |
+| `assignment-16` | Signup / sign-in form with validation | [docs/a16.md](docs/a16.md) | ✅ Done |
 
-## Latest change (A15)
-- **The full shopping flow is verified end to end** with a 27-check regression matrix. Across 3 categories, the product cards, the category bar, the Home bar and the cart screen always agree.
-- **Fixed**: a double-tap on View Cart pushed two cart screens; the cart route is now singular.
-- **Fixed**: amounts of ₹1,000 and more now use Indian digit grouping (₹1,478.00).
-- **Improved**: cart rows pick up price changes from Supabase when their category reloads.
-- **Accessibility**: every control is named and at least 24 px; decorative images are hidden from screen readers.
-- Previous milestone: [A14, cart screen](docs/a14.md).
+## Latest change (A16)
+- **New account screen** at `/signup`, opened by the 👤 button on Home. It has two modes:
+  - **Create account**: full name, email, password, confirm.
+  - **Sign in**: email and password only.
+- **Validation** runs on submit and then live:
+  - required fields;
+  - a reasonable email format;
+  - signup passwords of at least 8 characters;
+  - an exact confirmation match.
+  Name and email are trimmed; passwords never are.
+- **Switching modes** clears both passwords and every error, and keeps name and email.
+- **Accessibility and keyboard**: errors are announced, and focus jumps to the first invalid field. The form scrolls and avoids the keyboard.
+- **Not connected yet**: a valid form shows a local "Not signed in" message only. Nothing is sent and no session exists; A17 connects Supabase Auth.
+- Previous milestone: [A15, shopping flow hardened](docs/a15.md).
 
-Full details are in [docs/a15.md](docs/a15.md).
+Full details are in [docs/a16.md](docs/a16.md).
 
 ## Cart (A11–A15)
 ```ts
@@ -125,6 +133,7 @@ CartProvider (one shared basket for every screen below)
     │   ├── Home (index.tsx) ── live categories · search preview ── tap → /category/[id]
     │   └── Explore (explore.tsx)
     ├── cart.tsx  (/cart: rows + Cart Total, or "Your cart is empty" + Start Shopping)
+    ├── signup.tsx  (/signup: Create account ↔ Sign in form; ?mode=signin opens sign-in)
     └── category/[id].tsx  (live: category + products from Supabase)
           ├── loading → "Loading products…"
           ├── request failed → "Couldn’t load this category" + Try again
@@ -173,6 +182,7 @@ src/
     category/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
     cart.tsx           # /cart: cart rows, Clear cart, Cart Total, empty state
+    signup.tsx         # /signup: account form, Create account ↔ Sign in modes
   components/
     CategoryCard.tsx   # reusable category tile
     ProductCard.tsx    # reusable product tile (image, name, pack size, price, selector)
@@ -188,12 +198,14 @@ src/
     cart-operations.ts # pure, immutable cart operations (unit-tested)
   utils/
     format.ts          # ₹ amounts with two decimals, "1 item" / "3 items"
+    auth-validation.ts # account form rules (pure, unit-tested)
     confirm-action.ts  # Alert.alert confirmation (confirm-action.web.ts: window.confirm)
   constants/
     theme.ts           # Brand palette
 tests/
   cart-operations.test.mjs  # npm run test:cart (plain Node, no extra packages)
   format.test.mjs           # ₹ formatting incl. Indian digit grouping
+  auth-validation.test.mjs  # account form boundary cases
 docs/                  # per-milestone notes, screenshots, database evidence
 .env.example           # empty placeholders; copy to .env
 ```
@@ -230,6 +242,9 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | No `.env` | "Supabase is not configured" message; no crash | ✅ |
 | Guest tries to write through the API | `401 / 42501`, data unchanged | ✅ |
 | 320 × 568 phone | Readable, two columns, scrolls | ✅ |
+| Account form: blank / malformed email / 7-char password / mismatch | Blocked with a message under each field; focus on the first | ✅ |
+| Account form: switch Create account ↔ Sign in | Passwords and errors cleared; sign-in has no confirmation | ✅ |
+| Account form: valid submit (A16) | Local "Not signed in" message; no request, no session | ✅ |
 
 ## Known limitations
 - **Product and category photos are external Unsplash URLs.** On a slow connection they appear a moment after the card. If the host fails, the card keeps its layout with an empty image area.

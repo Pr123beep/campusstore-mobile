@@ -42,6 +42,8 @@ export default function RootLayout() {
           {/* Singular: at most ONE cart screen in the history. Without it, a quick double tap on
               View Cart pushed /cart twice, and Back led to a second copy of the cart (A15 fix). */}
           <Stack.Screen name="cart" options={{ title: 'My Cart' }} dangerouslySingular />
+          {/* Account form (A16). Singular for the same reason as the cart. */}
+          <Stack.Screen name="signup" options={{ title: 'Account' }} dangerouslySingular />
         </Stack>
       </ThemeProvider>
     </CartProvider>

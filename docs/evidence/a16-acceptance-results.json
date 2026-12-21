@@ -1,0 +1,110 @@
+[
+  {
+    "id": "C1",
+    "name": "Home account button opens /signup in signup mode",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "C2",
+    "name": "Signup shows full name, email, password, confirm password",
+    "ok": true,
+    "detail": "Full name, Email, Password, Confirm password"
+  },
+  {
+    "id": "C3",
+    "name": "Passwords masked (type=password), email keyboard (type=email, inputmode=email), no auto-capitalisation on email/passwords, words for name",
+    "ok": true,
+    "detail": "{\"Search campus essentials\":{\"type\":\"text\",\"inputmode\":null,\"autocap\":\"sentences\",\"autocomplete\":\"on\"},\"Full name\":{\"type\":\"text\",\"inputmode\":null,\"autocap\":\"words\",\"autocomplete\":\"name\"},\"Email\":{\"type\":\"email\",\"inputmode\":\"email\",\"autocap\":\"none\",\"autocomplete\":\"email\"},\"Password\":{\"type\":\"password\",\"inputmode\":null,\"autocap\":\"none\",\"autocomplete\":\"new-password\"},\"Confirm password\":{\"type\":\"password\",\"inputmode\":null,\"autocap\":\"none\",\"autocomplete\":\"new-password\"}}"
+  },
+  {
+    "id": "C4",
+    "name": "Blank signup submit is blocked: 4 field errors + summary, focus moves to Full name, still on /signup",
+    "ok": true,
+    "detail": "Enter your full name. | Enter your email address. | Enter your password. | Re-enter your password to confirm it. | Fix the 4 highlighted fields to continue."
+  },
+  {
+    "id": "C5",
+    "name": "Malformed emails are blocked",
+    "ok": true,
+    "detail": "asha: blocked; asha@college: blocked; asha.college.edu: blocked; asha@college.: blocked; as ha@college.edu: blocked"
+  },
+  {
+    "id": "C6",
+    "name": "Email error clears live once fixed (typed with surrounding spaces)",
+    "ok": true,
+    "detail": "Enter your password. | Re-enter your password to confirm it. | Fix the 2 highlighted fields to continue."
+  },
+  {
+    "id": "C7",
+    "name": "Signup password of 7 characters is blocked; 8 characters passes",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "C8",
+    "name": "Mismatched confirmation is blocked (case-sensitive)",
+    "ok": true,
+    "detail": "Passwords do not match. | Fix the highlighted field to continue."
+  },
+  {
+    "id": "C9",
+    "name": "Sign-in shows only email + password (no confirmation, no name)",
+    "ok": true,
+    "detail": "Email, Password"
+  },
+  {
+    "id": "C10",
+    "name": "Switching mode clears the typed password and all errors, keeps the email",
+    "ok": true,
+    "detail": "{\"email\":\"asha@college.edu\",\"password\":\"\",\"alerts\":[]}"
+  },
+  {
+    "id": "C11",
+    "name": "Switching back: both password fields empty, name kept, no stale errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "C12",
+    "name": "Sign-in: blank blocked (2 errors); a short existing password is not length-checked",
+    "ok": true,
+    "detail": "Enter your email address. | Enter your password. | Fix the 2 highlighted fields to continue."
+  },
+  {
+    "id": "C13",
+    "name": "Valid signup shows a local \"Not signed in\" message; stays on /signup; no /auth/v1 request; no session in storage",
+    "ok": true,
+    "detail": "auth requests: 0; storage keys: []"
+  },
+  {
+    "id": "C14",
+    "name": "The password never appears in the console",
+    "ok": true,
+    "detail": "5 console lines"
+  },
+  {
+    "id": "C15",
+    "name": "\"Back to shopping\" returns to Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "C16",
+    "name": "/signup?mode=signin opens sign-in; Back works even when opened directly (no history)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "C17",
+    "name": "Small phone (320×568) with a 260 px keyboard band: Submit scrolls fully into the visible area and works",
+    "ok": true,
+    "detail": "submit at y=226–276 of 308"
+  },
+  {
+    "id": "C18",
+    "name": "No page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

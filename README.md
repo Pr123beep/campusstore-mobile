@@ -20,30 +20,41 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | --- | --- | --- | --- |
 | `assignment-1` | Static home shell | [docs/a1.md](docs/a1.md) | ✅ Done |
 | `assignment-2` | Controlled search + reusable category grid | [docs/a2.md](docs/a2.md) | ✅ Done |
-| `assignment-3` | Stack + Tabs + dynamic category detail screen | | ⏳ |
+| `assignment-3` | Stack + Tabs + dynamic category detail screen | [docs/a3.md](docs/a3.md) | ✅ Done |
 | `assignment-4` | Typed products + category filtering + product card | | ⏳ |
 | `assignment-5` | FlatList catalog + empty/invalid states + polish | | ⏳ |
 
-## Latest change (A2)
-- Search is now a controlled input, with a ✕ clear button and a "Searching for: …" preview.
-- Categories come from `src/data/categories.ts` and render through a reusable `CategoryCard` in a wrapping 3-column grid.
-- Tapping a card shows an alert with that category's name.
+## Latest change (A3)
+- A root `Stack` now wraps a `(tabs)` group (Home / Explore).
+- Tapping a category pushes the single dynamic route `category/[id]`. It finds the category by ID, shows its name with a "Products are coming next" placeholder, and shows "Category not found" for unknown IDs.
 
-Full details are in [docs/a2.md](docs/a2.md).
+Full details are in [docs/a3.md](docs/a3.md).
+
+## Navigation flow
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs) ── Home (index.tsx) ── tap category → /category/[id]
+│          └─ Explore (explore.tsx)
+└── category/[id].tsx  (header Back → Home)
+```
 
 ## Folder tree
 ```text
 src/
   app/
-    _layout.tsx        # root layout (native tabs: Home / Explore)
-    index.tsx          # CampusStore Home
-    explore.tsx        # Explore tab (Expo starter, kept for A3)
+    _layout.tsx        # root Stack (A3)
+    (tabs)/
+      _layout.tsx      # tab navigator: Home / Explore (A3)
+      index.tsx        # CampusStore Home
+      explore.tsx      # Explore tab
+    category/
+      [id].tsx         # one dynamic category screen (A3)
   components/
     CategoryCard.tsx   # reusable category tile (A2)
   data/
     categories.ts      # Category type + campus categories (A2)
   utils/
-    show-alert.ts      # Alert.alert on iOS/Android (A2)
+    show-alert.ts      # Alert.alert on iOS/Android
     show-alert.web.ts  # browser dialog on web
   constants/
     theme.ts           # Brand palette

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -5,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryCard from '@/components/CategoryCard';
 import { Brand } from '@/constants/theme';
 import { categories, type Category } from '@/data/categories';
-import { showAlert } from '@/utils/show-alert';
 
 // CampusStore Home: the A1 header, a controlled search box and the category grid.
 // Every piece of text sits inside a <Text>, never directly inside a <View>.
@@ -15,9 +15,12 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
-  // Navigation is not in scope yet, so a tap only confirms which card was pressed.
+  const router = useRouter();
+
+  // One dynamic route serves every category: /category/1, /category/2, ...
+  // push() runs inside the press callback, so navigation only happens when a card is tapped.
   const handleCategoryPress = (category: Category) => {
-    showAlert(category.name, `You picked ${category.name}. Its products arrive in a later update.`);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (

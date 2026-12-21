@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addProduct, countOf } from '../src/context/cart-operations.ts';
+import { addProduct, countOf, decrementProduct } from '../src/context/cart-operations.ts';
 
 // Products shaped exactly like the normalised Supabase rows (string ids, number prices).
 const notebook50 = { id: '27', name: 'Spiral Notebook', image: 'x', category_id: '14', quantity: 'A5 · 100 pages', price: 50 };
@@ -41,4 +41,40 @@ test('package quantity is not the cart count', () => {
   const items = addProduct([], notebook50);
   assert.equal(items[0].product.quantity, 'A5 · 100 pages');
   assert.equal(items[0].count, 1);
+});
+
+// ---------------- A12: decrement ----------------
+test('ADD → 1 → plus → 2 → minus → 1 → minus → row removed (ADD again)', () => {
+  let items = addProduct([], notebook50);
+  assert.equal(countOf(items, '27'), 1);
+  items = addProduct(items, notebook50);
+  assert.equal(countOf(items, '27'), 2);
+  items = decrementProduct(items, '27');
+  assert.equal(countOf(items, '27'), 1);
+  items = decrementProduct(items, '27');
+  assert.equal(countOf(items, '27'), 0);
+  assert.equal(items.length, 0, 'a row reaching 0 is filtered out, not kept as a zero row');
+});
+
+test('decrementing an unknown id is a no-op: same array, other rows unchanged', () => {
+  const items = addProduct(addProduct(addProduct([], notebook50), notebook50), notebook85);
+  const after = decrementProduct(items, '999');
+  assert.equal(after, items, 'same reference, so React skips the re-render');
+  assert.deepEqual(after.map((r) => [r.product.id, r.count]), [['27', 2], ['1', 1]]);
+});
+
+test('decrement only touches its own row and never mutates', () => {
+  const items = Object.freeze(addProduct(addProduct(addProduct([], notebook50), notebook50), notebook85).map((r) => Object.freeze({ ...r })));
+  const after = decrementProduct(items, '27');
+  assert.deepEqual(after.map((r) => [r.product.id, r.count]), [['27', 1], ['1', 1]]);
+  assert.equal(items[0].count, 2);
+  assert.equal(after[1], items[1], 'untouched rows are reused as-is');
+});
+
+test('functional updates: five queued plus taps after ADD give 6', () => {
+  // Same as React running five queued `prev => addProduct(prev, p)` updaters in a row.
+  const updaters = Array.from({ length: 5 }, () => (prev) => addProduct(prev, notebook50));
+  const final = updaters.reduce((state, update) => update(state), addProduct([], notebook50));
+  assert.equal(countOf(final, '27'), 6);
+  assert.equal(final.length, 1);
 });

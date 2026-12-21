@@ -73,21 +73,20 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-9` | Expo SDK integration + live Home categories | [docs/a9.md](docs/a9.md) | ✅ Done |
 | `assignment-10` | Live category products + two-column grid | [docs/a10.md](docs/a10.md) | ✅ Done |
 | `assignment-11` | Shared cart foundation (Context + provider + useCart) | [docs/a11.md](docs/a11.md) | ✅ Done |
-| `assignment-12` | ADD becomes a quantity selector | | ⏳ |
+| `assignment-12` | ADD becomes a quantity selector | [docs/a12.md](docs/a12.md) | ✅ Done |
 | `assignment-13` | Floating cart summary | | ⏳ |
 | `assignment-14` | Interactive cart screen | | ⏳ |
 | `assignment-15` | Complete and harden the shopping flow | | ⏳ |
 
-## Latest change (A11)
-- **ADD now adds to a real, shared cart.** A `CartProvider` wraps the root Stack once, and every screen reads the same basket through `useCart()`.
-- Rows are `CartItem { product, count }`, identified by product ID.
-  - Adding updates the existing row (`find` + `map`) or appends a new one, always through a functional `setCartItems(prev => …)`.
-  - Updates never change the old array.
-- A temporary "Cart (test count)" pill and an "In cart: N" line on each card make the shared state visible for testing.
-- The cart lives in memory only, so a full reload empties it.
-- Previous milestone: [A10, live catalogue](docs/a10.md).
+## Latest change (A12)
+- **ADD turns into − count +** (`QuantitySelector` inside the reusable `ProductCard`). The count comes straight from the shared cart; the card keeps no count of its own.
+- `decrementQuantity(id)` removes one unit:
+  - a row that reaches 0 is filtered out, and the card shows ADD again;
+  - an unknown ID changes nothing.
+- All updates are functional (`prev => …`), so rapid taps are never lost: ADD + five fast taps = 6.
+- Previous milestone: [A11, shared cart foundation](docs/a11.md).
 
-Full details are in [docs/a11.md](docs/a11.md).
+Full details are in [docs/a12.md](docs/a12.md).
 
 ## Database (Supabase)
 ```text
@@ -162,7 +161,8 @@ src/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
   components/
     CategoryCard.tsx   # reusable category tile
-    ProductCard.tsx    # reusable product tile; adds to the shared cart
+    ProductCard.tsx    # reusable product tile (image, name, pack size, price, selector)
+    QuantitySelector.tsx # ADD ↔ − count + from the shared cart
     CartTestCount.tsx  # TEMPORARY A11 test count (units · rows)
   types/
     category.ts        # Category
@@ -189,6 +189,8 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | ADD the same product twice | One cart row with count 2; "In cart: 2" on the card | ✅ |
 | Two products with the same name, different IDs | Two independent cart rows | ✅ |
 | Add, switch categories, come back | Counts unchanged on every screen | ✅ |
+| ADD → + → − → − | 1 → 2 → 1 → ADD again (row removed at 0) | ✅ |
+| ADD then + five times quickly | 6 | ✅ |
 | Header Back / tabs | Back returns Home; Explore ↔ Home | ✅ |
 | `/category/999` or `/category/abc` | "Category not found" + Back to Home | ✅ |
 | Slow network | "Loading categories…" / "Loading products…" | ✅ |

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-import { addProduct, countOf } from '@/context/cart-operations';
+import { addProduct, countOf, decrementProduct } from '@/context/cart-operations';
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
@@ -8,6 +8,7 @@ import type { Product } from '@/types/product';
 type CartContextType = {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
+  decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -29,10 +30,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prev) => addProduct(prev, product));
   };
 
+  // One unit less; the row disappears at zero. Unknown ids change nothing.
+  const decrementQuantity = (productId: string) => {
+    setCartItems((prev) => decrementProduct(prev, productId));
+  };
+
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, getProductCount }}>{children}</CartContext.Provider>
+    <CartContext.Provider value={{ cartItems, addToCart, decrementQuantity, getProductCount }}>{children}</CartContext.Provider>
   );
 }
 

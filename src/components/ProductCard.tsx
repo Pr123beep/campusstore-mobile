@@ -1,19 +1,16 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
+import QuantitySelector from '@/components/QuantitySelector';
 import { Brand } from '@/constants/theme';
-import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
 
 type ProductCardProps = {
   product: Product;
 };
 
-// The card talks to the shared cart itself, so every screen that shows a ProductCard adds to the
-// same basket and shows the same count. It keeps no count of its own.
+// The card shows the product; its QuantitySelector talks to the shared cart, so every screen that
+// shows this product shows the same count. The card keeps no count of its own.
 export default function ProductCard({ product }: ProductCardProps) {
-  const { addToCart, getProductCount } = useCart();
-  const inCart = getProductCount(product.id);
-
   return (
     <View style={styles.card}>
       <View style={styles.imageBox}>
@@ -34,21 +31,11 @@ export default function ProductCard({ product }: ProductCardProps) {
         {product.quantity}
       </Text>
 
-      {/* A11 testing aid: this product's count, read from the shared cart */}
-      <Text style={styles.inCart} accessibilityLabel={`${inCart} of ${product.name} in cart`}>
-        {inCart > 0 ? `In cart: ${inCart}` : ' '}
-      </Text>
-
       <View style={styles.bottomRow}>
         {/* price is a number in the data; the currency sign is added only here, in the UI */}
         <Text style={styles.price}>₹{product.price}</Text>
-        <Pressable
-          style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-          onPress={() => addToCart(product)}
-          accessibilityRole="button"
-          accessibilityLabel={`Add ${product.name}`}>
-          <Text style={styles.addText}>ADD</Text>
-        </Pressable>
+        {/* ADD while the product is not in the cart, − count + once it is */}
+        <QuantitySelector product={product} />
       </View>
     </View>
   );
@@ -83,15 +70,9 @@ const styles = StyleSheet.create({
   },
   pack: {
     marginTop: 4,
+    marginBottom: 12,
     fontSize: 12,
     color: Brand.textMuted,
-  },
-  inCart: {
-    marginTop: 2,
-    marginBottom: 8,
-    fontSize: 12,
-    fontWeight: '700',
-    color: Brand.green,
   },
   bottomRow: {
     marginTop: 'auto',
@@ -105,24 +86,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: Brand.textDark,
-  },
-  addButton: {
-    width: 84,
-    height: 34,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: Brand.green,
-    backgroundColor: Brand.greenTint,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  addPressed: {
-    backgroundColor: '#D3EEDC',
-  },
-  addText: {
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    color: Brand.green,
   },
 });

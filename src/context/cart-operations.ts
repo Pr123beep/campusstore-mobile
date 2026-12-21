@@ -21,3 +21,14 @@ export function addProduct(items: CartItem[], product: Product): CartItem[] {
 export function countOf(items: CartItem[], productId: string): number {
   return items.find((item) => item.product.id === productId)?.count ?? 0;
 }
+
+/**
+ * Remove one unit. A row that reaches 0 is filtered out (never kept as an invisible zero row).
+ * An id that is not in the cart is a no-op: the SAME array comes back, so nothing re-renders.
+ */
+export function decrementProduct(items: CartItem[], productId: string): CartItem[] {
+  if (!items.some((item) => item.product.id === productId)) return items;
+  return items
+    .map((item) => (item.product.id === productId ? { ...item, count: item.count - 1 } : item))
+    .filter((item) => item.count > 0);
+}

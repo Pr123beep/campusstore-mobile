@@ -1,0 +1,29 @@
+✔ starts empty: count of anything is 0 (0.926417ms)
+✔ adding a ₹50 notebook twice gives ONE row with count 2 (0.234ms)
+✔ same display name, different id → two independent rows (0.105208ms)
+✔ add never mutates the previous array or its rows (0.143042ms)
+✔ package quantity is not the cart count (0.116458ms)
+✔ ADD → 1 → plus → 2 → minus → 1 → minus → row removed (ADD again) (0.144417ms)
+✔ decrementing an unknown id is a no-op: same array, other rows unchanged (1.967666ms)
+✔ decrement only touches its own row and never mutates (1.951542ms)
+✔ functional updates: five queued plus taps after ADD give 6 (0.342625ms)
+✔ two ₹50 notebooks + one ₹30 pen → 3 items, ₹130.00 (2 rows) (0.257ms)
+✔ decrease the notebook once → 2 items, ₹80.00 (0.109916ms)
+✔ remove every unit → totals 0 (the bar hides at totalItems 0) (0.126917ms)
+✔ ₹80 × 2 and ₹25 × 3 → 5 units, 2 rows, ₹235.00 (0.082917ms)
+✔ remove the ₹80 row → ₹75.00 remains, the eraser row untouched (0.099292ms)
+✔ remove with an unknown id changes nothing (same array) (0.053667ms)
+✔ a price changed in the database reaches the cart row; the count stays (0.150709ms)
+✔ nothing changed → the same array (no re-render, no loop) (0.064083ms)
+✔ cart amounts: two decimals (1.309917ms)
+✔ amounts of ₹1,000 and more use Indian digit grouping (0.390709ms)
+✔ floating-point sums still print cleanly (0.150208ms)
+✔ shelf prices stay short (0.137583ms)
+✔ item counts (0.119209ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

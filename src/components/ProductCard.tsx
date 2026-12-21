@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import QuantitySelector from '@/components/QuantitySelector';
 import { Brand } from '@/constants/theme';
 import type { Product } from '@/types/product';
+import { formatUnitPrice } from '@/utils/format';
 
 type ProductCardProps = {
   product: Product;
@@ -32,8 +33,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Text>
 
       <View style={styles.bottomRow}>
-        {/* price is a number in the data; the currency sign is added only here, in the UI */}
-        <Text style={styles.price}>₹{product.price}</Text>
+        {/* price is a number in the data; ₹ and digit grouping are added only here, in the UI */}
+        <Text style={styles.price}>{formatUnitPrice(product.price)}</Text>
         {/* ADD while the product is not in the cart, − count + once it is */}
         <QuantitySelector product={product} />
       </View>

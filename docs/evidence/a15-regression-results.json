@@ -1,0 +1,164 @@
+[
+  {
+    "id": "R1",
+    "name": "Exactly one <CartProvider>, in the root layout above the Stack",
+    "ok": true,
+    "detail": "src/app/_layout.tsx"
+  },
+  {
+    "id": "R2",
+    "name": "No local catalogue or mock data left (no src/data, no products array in src)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R3",
+    "name": "Every FlatList has a stable keyExtractor (product id / cell key)",
+    "ok": true,
+    "detail": "src/app/cart.tsx: keyExtractor={(item) => item.product.id} ; src/app/category/[id].tsx: keyExtractor={(cell) => cell.key}"
+  },
+  {
+    "id": "R4",
+    "name": "Empty cart → no summary bar on Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R5",
+    "name": "Surface 1+2 (Snacks): coffee stepper 2 and its bar \"5 items · ₹279.00\"",
+    "ok": true,
+    "detail": "5 items, ₹279.00"
+  },
+  {
+    "id": "R5",
+    "name": "Surface 3 (Home bar) agrees",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R5",
+    "name": "Surface 4 (cart): 4 rows from 3 categories, footer ₹928.00 for 6 items",
+    "ok": true,
+    "detail": "Sticky Notes, Gel Pens, Iced Cold Coffee, Insulated Flask — ₹928.00 for 6 items"
+  },
+  {
+    "id": "R5",
+    "name": "FIXED: amounts of ₹1,000+ are grouped (footer shows ₹1,478.00, not ₹1478.00)",
+    "ok": true,
+    "detail": "₹1,478.00 for 6 items"
+  },
+  {
+    "id": "R5",
+    "name": "In the cart: remove Gel Pens, flask +1 → rows and footer update",
+    "ok": true,
+    "detail": "₹1,478.00 for 6 items"
+  },
+  {
+    "id": "R5",
+    "name": "Return to Bottles: flask stepper 2; bar agrees with the cart footer",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R5",
+    "name": "Return to Stationery: Gel Pens back to ADD, Sticky Notes still 2",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R6",
+    "name": "FIXED: double-tap View Cart → one cart screen; one Back returns Home",
+    "ok": true,
+    "detail": "cart screens: 1, after Back: /"
+  },
+  {
+    "id": "R7",
+    "name": "Clear → empty cart, no footer total",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R7",
+    "name": "Empty cart shows no summary on Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R7",
+    "name": "Re-adding after clear works (1 item)",
+    "ok": true,
+    "detail": "1 item, ₹299.00"
+  },
+  {
+    "id": "R8",
+    "name": "Even grid (Study Gear, 4): equal card widths, header \"4 products\", last control above the bar",
+    "ok": true,
+    "detail": "{\"equal\":true,\"cards\":4,\"clear\":true,\"header\":true}"
+  },
+  {
+    "id": "R8",
+    "name": "Odd grid (Stationery, 7): equal widths (filler not counted), \"7 products\", last control above the bar",
+    "ok": true,
+    "detail": "{\"equal\":true,\"cards\":7,\"clear\":true,\"header\":true}"
+  },
+  {
+    "id": "R9",
+    "name": "Valid empty category → \"No products here yet\" (0 products, no cards)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R9",
+    "name": "Failed request → \"Couldn’t load this category\" (different message, no products, no mock fallback)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R9",
+    "name": "Try again recovers; the cart (earphones) survived the error",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R9",
+    "name": "/category/999 → \"Category not found\"",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R10",
+    "name": "Every visible control has an accessible name; every visible image is named or hidden; all controls ≥ 24 px",
+    "ok": true,
+    "detail": "Home: 9 controls, Category: 10 controls, Cart: 5 controls"
+  },
+  {
+    "id": "R11",
+    "name": "IMPROVED: Eraser ₹25 → ₹27 in Supabase; on reopening, card, bar and cart all use ₹27 (3 × 27 = ₹81.00)",
+    "ok": true,
+    "detail": "before: 3 items, ₹75.00; after: bar 3 items, ₹81.00, Eraser line total ₹81.00"
+  },
+  {
+    "id": "R12",
+    "name": "Full reload → in-memory cart is empty again (documented)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R12",
+    "name": "Cart actions never wrote to Supabase: 0 non-GET requests; only the deliberate SQL price edit differs",
+    "ok": true,
+    "detail": "writes: 0; changed rows: Eraser 25→27"
+  },
+  {
+    "id": "R13",
+    "name": "No page errors, no React key / update-loop warnings",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "R14",
+    "name": "320 × 568: cart rows fit (no horizontal overflow), footer visible",
+    "ok": true,
+    "detail": "overflow 0px"
+  }
+]

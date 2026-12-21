@@ -76,16 +76,29 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-12` | ADD becomes a quantity selector | [docs/a12.md](docs/a12.md) | ✅ Done |
 | `assignment-13` | Floating cart summary | [docs/a13.md](docs/a13.md) | ✅ Done |
 | `assignment-14` | Interactive cart screen | [docs/a14.md](docs/a14.md) | ✅ Done |
-| `assignment-15` | Complete and harden the shopping flow | | ⏳ |
+| `assignment-15` | Complete and harden the shopping flow | [docs/a15.md](docs/a15.md) | ✅ Done |
 
-## Latest change (A14)
-- `/cart` is a full **cart screen**: a `FlatList` of unique rows keyed by product ID. Each row shows the image, name, pack size, unit price × count and the line total.
-- `+`/`−` reuse the catalogue's `QuantitySelector`. **Remove** (`removeFromCart`) and **Clear cart** (`clearCart`, after a confirmation) live in the provider.
-- The footer total uses the same derived values as the floating bar.
-- An empty cart shows a friendly view with **Start Shopping** and no stale total. After Back, the catalogue shows ADD again.
-- Previous milestone: [A13, floating cart summary](docs/a13.md).
+## Latest change (A15)
+- **The full shopping flow is verified end to end** with a 27-check regression matrix. Across 3 categories, the product cards, the category bar, the Home bar and the cart screen always agree.
+- **Fixed**: a double-tap on View Cart pushed two cart screens; the cart route is now singular.
+- **Fixed**: amounts of ₹1,000 and more now use Indian digit grouping (₹1,478.00).
+- **Improved**: cart rows pick up price changes from Supabase when their category reloads.
+- **Accessibility**: every control is named and at least 24 px; decorative images are hidden from screen readers.
+- Previous milestone: [A14, cart screen](docs/a14.md).
 
-Full details are in [docs/a14.md](docs/a14.md).
+Full details are in [docs/a15.md](docs/a15.md).
+
+## Cart (A11–A15)
+```ts
+type CartItem = { product: Product; count: number }; // one row per product id
+const [cartItems, setCartItems] = useState<CartItem[]>([]); // the only cart state
+const totalItems  = cartItems.reduce((s, i) => s + i.count, 0);                    // derived
+const totalAmount = cartItems.reduce((s, i) => s + i.product.price * i.count, 0);  // derived
+```
+- **Package quantity ≠ count.** `product.quantity` is the pack size from Supabase ("500 ml"); `count` is how many packs the shopper picked.
+- **Actions** live in `CartProvider` and are all functional, immutable updates: `addToCart`, `decrementQuantity` (removes the row at 0), `removeFromCart`, `clearCart`, `syncWithCatalogue` and `getProductCount`. Their contracts are listed in [docs/a15.md](docs/a15.md#how-the-cart-works).
+- **One provider** wraps the root Stack, so every screen shares the basket.
+- **The cart is in memory only.** A cold restart or full reload empties it, and cart actions never write to Supabase.
 
 ## Database (Supabase)
 ```text
@@ -179,7 +192,8 @@ src/
   constants/
     theme.ts           # Brand palette
 tests/
-  cart-operations.test.mjs  # npm run test:cart (plain Node)
+  cart-operations.test.mjs  # npm run test:cart (plain Node, no extra packages)
+  format.test.mjs           # ₹ formatting incl. Indian digit grouping
 docs/                  # per-milestone notes, screenshots, database evidence
 .env.example           # empty placeholders; copy to .env
 ```
@@ -202,6 +216,11 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | Cart: ₹80 × 2 + ₹25 × 3 | 2 rows, 5 items, ₹235.00; remove the ₹80 row → ₹75.00 | ✅ |
 | Clear cart → Cancel / OK | Cancel: no change. OK: empty view, no total, bar hidden | ✅ |
 | Back to the catalogue after clearing | Cleared products show ADD again | ✅ |
+| Full flow over 3 categories | Cards, both bars and the cart agree at every step | ✅ |
+| Double-tap View Cart | One cart screen; one Back returns | ✅ |
+| Cart total of ₹1,000+ | Grouped: ₹1,478.00 | ✅ |
+| Price changed in Supabase while in the cart | Card, bar and cart all show the new price after reopening | ✅ |
+| Reload the app | Cart empty again (in memory only); no database writes | ✅ |
 | Header Back / tabs | Back returns Home; Explore ↔ Home | ✅ |
 | `/category/999` or `/category/abc` | "Category not found" + Back to Home | ✅ |
 | Slow network | "Loading categories…" / "Loading products…" | ✅ |
@@ -216,6 +235,7 @@ docs/                  # per-milestone notes, screenshots, database evidence
 - **Product and category photos are external Unsplash URLs.** On a slow connection they appear a moment after the card. If the host fails, the card keeps its layout with an empty image area.
 - **Offline errors take about 7 s to appear**, because supabase-js retries a failed GET 3 times.
 - **Changes in Supabase show up the next time a screen opens**; there is no realtime subscription.
+- **The cart lives in memory**, so a cold restart or full reload empties it. There's no persistence yet.
 
 ## Screenshots
 | Live Home | Live category (odd count) | Empty category | Not found | Request failure |

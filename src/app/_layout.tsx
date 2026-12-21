@@ -39,7 +39,9 @@ export default function RootLayout() {
           }}>
           {/* title is what the Back button on detail screens reads: "Home". */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-          <Stack.Screen name="cart" options={{ title: 'My Cart' }} />
+          {/* Singular: at most ONE cart screen in the history. Without it, a quick double tap on
+              View Cart pushed /cart twice, and Back led to a second copy of the cart (A15 fix). */}
+          <Stack.Screen name="cart" options={{ title: 'My Cart' }} dangerouslySingular />
         </Stack>
       </ThemeProvider>
     </CartProvider>

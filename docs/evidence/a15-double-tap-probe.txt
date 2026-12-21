@@ -1,0 +1,13 @@
+A15 bug reproduction: double-tap on the floating "View Cart" bar
+Probe: open /category/14, ADD Eraser, then Playwright dblclick() on the "View cart, …" button,
+count mounted cart screens ("Cart Total" texts), press the header Back once, print the path.
+
+BEFORE (tag assignment-14, cart route without dangerouslySingular)
+  cart screens mounted: 2
+  after one Back: /cart          <- Back led to a second copy of the cart
+
+AFTER (A15: <Stack.Screen name="cart" … dangerouslySingular /> in src/app/_layout.tsx)
+  cart screens mounted: 1
+  after one Back: /category/14   <- straight back to the category
+
+Regression check R6 in the A15 matrix repeats this from Home (one Back returns to "/").

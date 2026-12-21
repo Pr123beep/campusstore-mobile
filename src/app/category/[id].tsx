@@ -50,7 +50,8 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { totalItems } = useCart(); // only to reserve room for the floating bar
+  // totalItems only reserves room for the floating bar; syncWithCatalogue keeps cart prices fresh.
+  const { totalItems, syncWithCatalogue } = useCart();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<LoadResult | null>(null);
   const requestKey = `${id}#${attempt}`;
@@ -82,12 +83,16 @@ export default function CategoryScreen() {
           // maybeSingle: zero rows is not an error, it is a category that does not exist.
           setResult({ key: requestKey, status: 'not-found' });
         } else {
+          const products = ((productsRes.data ?? []) as ProductRow[]).map(toProduct);
           setResult({
             key: requestKey,
             status: 'ready',
             category: toCategory(categoryRes.data as CategoryRow),
-            products: ((productsRes.data ?? []) as ProductRow[]).map(toProduct),
+            products,
           });
+          // A15: rows already in the cart take the latest database version of these products,
+          // so the card, the floating bar and the cart never show different prices.
+          syncWithCatalogue(products);
         }
       } catch (err) {
         if (!isActive) return;
@@ -103,7 +108,7 @@ export default function CategoryScreen() {
     return () => {
       isActive = false;
     };
-  }, [id, requestKey]);
+  }, [id, requestKey, syncWithCatalogue]);
 
   // Opened from a deep link there is no screen to go back to, so fall back to Home.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -194,7 +199,13 @@ export default function CategoryScreen() {
         )}
         ListHeaderComponent={
           <View style={styles.hero}>
-            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
+            {/* decorative: the category name is right next to it, so screen readers skip it */}
+            <Image
+              source={{ uri: category.image }}
+              style={styles.heroImage}
+              resizeMode="cover"
+              aria-hidden
+            />
             <View style={styles.heroText}>
               <Text style={styles.heading}>{category.name}</Text>
               {/* counts real products only, never the filler cell */}

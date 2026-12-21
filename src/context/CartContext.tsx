@@ -1,6 +1,13 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 
-import { addProduct, cartTotals, countOf, decrementProduct, removeProduct } from '@/context/cart-operations';
+import {
+  addProduct,
+  cartTotals,
+  countOf,
+  decrementProduct,
+  refreshProducts,
+  removeProduct,
+} from '@/context/cart-operations';
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
@@ -13,6 +20,7 @@ type CartContextType = {
   decrementQuantity: (productId: string) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
+  syncWithCatalogue: (freshProducts: Product[]) => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -53,6 +61,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems([]);
   };
 
+  // Called by a category screen after it loads products from Supabase: rows for those products
+  // pick up the latest price/name/image. useCallback keeps it stable for the screen's effect.
+  const syncWithCatalogue = useCallback((freshProducts: Product[]) => {
+    setCartItems((prev) => refreshProducts(prev, freshProducts));
+  }, []);
+
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
@@ -65,6 +79,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         decrementQuantity,
         removeFromCart,
         clearCart,
+        syncWithCatalogue,
         getProductCount,
       }}>
       {children}

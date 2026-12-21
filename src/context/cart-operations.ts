@@ -39,6 +39,30 @@ export function removeProduct(items: CartItem[], productId: string): CartItem[] 
   return items.filter((item) => item.product.id !== productId);
 }
 
+const sameProduct = (a: Product, b: Product) =>
+  a.name === b.name &&
+  a.price === b.price &&
+  a.image === b.image &&
+  a.quantity === b.quantity &&
+  a.category_id === b.category_id;
+
+/**
+ * Replace the product snapshot of any cart row with the freshly fetched version of that product
+ * (same id), so a price changed in Supabase shows the same everywhere: card, bar and cart.
+ * Counts are never touched. If nothing changed, the SAME array comes back (no re-render).
+ */
+export function refreshProducts(items: CartItem[], fresh: Product[]): CartItem[] {
+  const latestById = new Map(fresh.map((product) => [product.id, product]));
+  let changed = false;
+  const next = items.map((item) => {
+    const latest = latestById.get(item.product.id);
+    if (!latest || sameProduct(latest, item.product)) return item;
+    changed = true;
+    return { ...item, product: latest };
+  });
+  return changed ? next : items;
+}
+
 /**
  * Totals are DERIVED from the rows every time they are needed, never stored separately:
  * - totalItems: units, so 2 notebooks + 1 pen = 3 (but only 2 rows)

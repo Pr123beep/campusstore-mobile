@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addProduct, cartTotals, countOf, decrementProduct, removeProduct } from '../src/context/cart-operations.ts';
+import { addProduct, cartTotals, countOf, decrementProduct, refreshProducts, removeProduct } from '../src/context/cart-operations.ts';
 
 // Products shaped exactly like the normalised Supabase rows (string ids, number prices).
 const notebook50 = { id: '27', name: 'Spiral Notebook', image: 'x', category_id: '14', quantity: 'A5 · 100 pages', price: 50 };
@@ -123,4 +123,20 @@ test('remove the ₹80 row → ₹75.00 remains, the eraser row untouched', () =
 test('remove with an unknown id changes nothing (same array)', () => {
   const items = basket();
   assert.equal(removeProduct(items, '999'), items);
+});
+
+// ---------------- A15: keep cart snapshots in step with the catalogue ----------------
+test('a price changed in the database reaches the cart row; the count stays', () => {
+  const items = [eraser25, eraser25, eraser25, book80].reduce(addProduct, []);
+  const after = refreshProducts(items, [{ ...eraser25, price: 27 }]);
+  assert.equal(after.find((r) => r.product.id === '29').product.price, 27);
+  assert.equal(countOf(after, '29'), 3);
+  assert.equal(after[1], items[1], 'rows for other products are untouched');
+  assert.deepEqual(cartTotals(after), { totalItems: 4, totalAmount: 27 * 3 + 80 });
+});
+
+test('nothing changed → the same array (no re-render, no loop)', () => {
+  const items = [eraser25, book80].reduce(addProduct, []);
+  assert.equal(refreshProducts(items, [eraser25, book80, pen30]), items);
+  assert.equal(refreshProducts(items, []), items);
 });

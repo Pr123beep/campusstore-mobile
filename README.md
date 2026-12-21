@@ -25,15 +25,17 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-5` | FlatList catalog + empty/invalid states + polish | [docs/a5.md](docs/a5.md) | ✅ Done |
 | `assignment-6` | Supabase project + relational schema | [docs/a6.md](docs/a6.md) | ✅ Done |
 | `assignment-7` | Seed campus catalogue + SQL exercises | [docs/a7.md](docs/a7.md) | ✅ Done |
-| `assignment-8` | Secure Data API + Postman verification | | ⏳ |
+| `assignment-8` | Secure Data API + Postman verification | [docs/a8.md](docs/a8.md) | ✅ Done |
 | `assignment-9` | Expo SDK integration + live Home categories | | ⏳ |
 | `assignment-10` | Live category products + two-column grid | | ⏳ |
 
-## Latest change (A7)
-- Seeded 5 categories and 23 products: 22 via `database/seed.sql` and 1 via the Table Editor. Category IDs are resolved by name, and re-running the seed creates no duplicates.
-- Added `database/queries.sql` covering filter, `ilike` search, sort, `JOIN`, `LEFT JOIN` + `COUNT` per category, and a targeted `UPDATE`. Results are recorded in the notes.
+## Latest change (A8)
+- The catalogue is now a **read-only public API**.
+  - Both client roles (`anon`, `authenticated`) have SELECT grants only, RLS stays on, and products with `is_available = false` are hidden.
+  - Guest writes fail with `401 / 42501 permission denied`.
+- Verified with a Postman collection run by newman: 19/19 assertions passed, with redacted evidence.
 
-Full details are in [docs/a7.md](docs/a7.md).
+Full details are in [docs/a8.md](docs/a8.md).
 
 ## Database (Supabase)
 ```text
@@ -42,7 +44,8 @@ category (1) ──────────< products (many)
 ```
 - `price` is `numeric(10,2) check (price >= 0)`; `quantity` is the pack-size text.
 - RLS is on for both tables.
-- SQL lives in [`database/`](database).
+- Guests (publishable key) can **read** categories and available products, and can't write anything. See [docs/a8.md](docs/a8.md).
+- SQL lives in [`database/`](database): `schema.sql`, `schema-tests.sql`, `seed.sql`, `queries.sql` and `permissions.sql`. The Postman collection is in `database/postman/`.
 
 ## Navigation flow
 ```text

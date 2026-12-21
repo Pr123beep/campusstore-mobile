@@ -1,0 +1,66 @@
+newman
+
+CampusStore Data API (A8)
+
+→ 1. GET all categories
+  GET https://<project-ref>.supabase.co/rest/v1/category?select=id,name,image&order=id.asc [200 OK, 1.7kB, 384ms]
+  ✓  200 OK
+  ✓  5 campus categories
+  ✓  Stationery is listed
+
+→ 2. GET all products
+  GET https://<project-ref>.supabase.co/rest/v1/products?select=id,name,quantity,price,category_id&order=id.asc [200 OK, 3.41kB, 1091ms]
+  ✓  200 OK
+  ✓  all 23 available products
+  ✓  every row has a category_id
+
+→ 3. GET products in category 4 (Bottles & Flasks)
+  GET https://<project-ref>.supabase.co/rest/v1/products?select=id,name,price,category_id&category_id=eq.4&order=name.asc [200 OK, 1.29kB, 298ms]
+  ✓  200 OK
+  ✓  3 products (odd count)
+  ✓  only category 4
+
+→ 4. GET products under ₹100, cheapest first
+  GET https://<project-ref>.supabase.co/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc,name.asc [200 OK, 1.59kB, 278ms]
+  ✓  200 OK
+  ✓  every price < 100
+  ✓  sorted ascending
+
+→ 5. GET product 16 price before the write test
+  GET https://<project-ref>.supabase.co/rest/v1/products?select=id,name,price&id=eq.16 [200 OK, 1.07kB, 270ms]
+  ✓  200 OK
+  ✓  price recorded
+
+→ 6. PATCH product 16 price as a guest (no-op value) — must be denied
+  PATCH https://<project-ref>.supabase.co/rest/v1/products?id=eq.16 [401 Unauthorized, 1.16kB, 316ms]
+  ✓  write denied (401/403)
+  ✓  Postgres permission error 42501
+
+→ 7. POST a new product as a guest — must be denied
+  POST https://<project-ref>.supabase.co/rest/v1/products [401 Unauthorized, 1.16kB, 264ms]
+  ✓  insert denied (401/403)
+
+→ 8. GET product 16 again — price unchanged
+  GET https://<project-ref>.supabase.co/rest/v1/products?select=id,name,price&id=eq.16 [200 OK, 1.07kB, 304ms]
+  ✓  200 OK
+  ✓  price unchanged
+
+┌─────────────────────────┬─────────────────────┬─────────────────────┐
+│                         │            executed │              failed │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              iterations │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│                requests │                   8 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│            test-scripts │                   8 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│      prerequest-scripts │                   0 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              assertions │                  19 │                   0 │
+├─────────────────────────┴─────────────────────┴─────────────────────┤
+│ total run duration: 3.3s                                            │
+├─────────────────────────────────────────────────────────────────────┤
+│ total data received: 4.22kB (approx)                                │
+├─────────────────────────────────────────────────────────────────────┤
+│ average response time: 400ms [min: 264ms, max: 1091ms, s.d.: 263ms] │
+└─────────────────────────────────────────────────────────────────────┘

@@ -357,7 +357,9 @@ export default function AccountFormScreen() {
               <Pressable
                 onPress={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
                 disabled={pending}
-                hitSlop={8}
+                // A20: the link text alone was 17 px tall (hitSlop does nothing on web), below the
+                // 24 px minimum target; the pressable itself is now 44 px tall.
+                style={styles.switchButton}
                 accessibilityRole="button"
                 accessibilityLabel={mode === 'signup' ? 'Switch to sign in' : 'Switch to create an account'}>
                 <Text style={styles.switchAction}>{copy.switchAction}</Text>
@@ -482,7 +484,8 @@ const styles = StyleSheet.create({
   authErrorText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: Brand.danger },
   submitText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
 
-  switchRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
+  switchRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', columnGap: 6 },
+  switchButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   switchPrompt: { fontSize: 14, color: Brand.textMuted },
   switchAction: { fontSize: 14, fontWeight: '700', color: Brand.navy, textDecorationLine: 'underline' },
 

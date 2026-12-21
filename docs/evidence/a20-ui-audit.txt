@@ -1,0 +1,93 @@
+A20 UI review: every screen, web build at 390×844 (local Supabase stack)
+Controls = elements with role button / link / tab. 'Small' = narrower or shorter than 24 px.
+Images 'without a name' = <img> with no alt and no named ancestor. Inputs 'without a label' = no aria-label.
+Measured after the fixes in docs/a20.md §5 (before: the form's mode-switch link was 17 px tall; Explore's two
+images and the Expo badge had no name).
+
+screen           controls  unnamed  small  images  no name  inputs  no label
+home                    8        0      0       5        0       1         0
+category                9        0      0       7        0       0         0
+cart                    5        0      0       2        0       0         0
+signup-errors           5        0      0       0        0       4         0
+signin                  5        0      0       0        0       2         0
+profile                 2        0      0       0        0       0         0
+explore                 3        0      0       1        0       0         0
+
+Mode-switch link ("Switch to sign in"): 59 × 44 px.
+Deep link /profile → Continue shopping → / (Home visible: True)
+Form 'Back to shopping' with no history → /
+Console warnings about keys / accessibility during the run: []
+
+Raw output:
+{
+ "home": {
+  "controls": 8,
+  "unnamed": [],
+  "small": [],
+  "imgs": 5,
+  "imgNoName": [],
+  "inputs": 1,
+  "inputNoLabel": []
+ },
+ "category": {
+  "controls": 9,
+  "unnamed": [],
+  "small": [],
+  "imgs": 7,
+  "imgNoName": [],
+  "inputs": 0,
+  "inputNoLabel": []
+ },
+ "cart": {
+  "controls": 5,
+  "unnamed": [],
+  "small": [],
+  "imgs": 2,
+  "imgNoName": [],
+  "inputs": 0,
+  "inputNoLabel": []
+ },
+ "signup-errors": {
+  "controls": 5,
+  "unnamed": [],
+  "small": [],
+  "imgs": 0,
+  "imgNoName": [],
+  "inputs": 4,
+  "inputNoLabel": []
+ },
+ "signin": {
+  "controls": 5,
+  "unnamed": [],
+  "small": [],
+  "imgs": 0,
+  "imgNoName": [],
+  "inputs": 2,
+  "inputNoLabel": []
+ },
+ "profile": {
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "imgs": 0,
+  "imgNoName": [],
+  "inputs": 0,
+  "inputNoLabel": []
+ },
+ "explore": {
+  "controls": 3,
+  "unnamed": [],
+  "small": [],
+  "imgs": 1,
+  "imgNoName": [],
+  "inputs": 0,
+  "inputNoLabel": []
+ },
+ "deepLinkContinue": {
+  "url": "http://localhost:8081/",
+  "home": true
+ },
+ "deepLinkBack": {
+  "url": "http://localhost:8081/"
+ }
+}

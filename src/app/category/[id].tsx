@@ -9,6 +9,7 @@ import { Brand } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
+import { describeLoadError } from '@/utils/load-error';
 import { supabase, supabaseConfigError } from '@utils/supabase';
 
 // Rows exactly as PostgREST returns them: bigint ids and numeric prices arrive as numbers.
@@ -78,7 +79,8 @@ export default function CategoryScreen() {
         if (!isActive) return;
         const error = categoryRes.error ?? productsRes.error;
         if (error) {
-          setResult({ key: requestKey, status: 'error', message: error.message });
+          // A20: a plain sentence, not the raw error ("TypeError: Failed to fetch")
+          setResult({ key: requestKey, status: 'error', message: describeLoadError(error) });
         } else if (!categoryRes.data) {
           // maybeSingle: zero rows is not an error, it is a category that does not exist.
           setResult({ key: requestKey, status: 'not-found' });
@@ -99,7 +101,7 @@ export default function CategoryScreen() {
         setResult({
           key: requestKey,
           status: 'error',
-          message: err instanceof Error ? err.message : 'Network request failed',
+          message: describeLoadError(err instanceof Error ? err : { message: 'Network request failed' }),
         });
       }
     }

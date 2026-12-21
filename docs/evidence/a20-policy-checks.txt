@@ -1,0 +1,52 @@
+A20 permission checks (read-only requests only)
+Run: 2026-12-21T08:54:08.093Z
+
+1. Local Postgres: grants, RLS and policies (database/permissions.sql applied)
+   -- RLS enabled on both catalogue tables
+    table_name | rls_enabled 
+   ------------+-------------
+    category   | t
+    products   | t
+   
+   
+   -- Table privileges per client role (has_table_privilege)
+        role      | table_name | can_select | can_insert | can_update | can_delete 
+   ---------------+------------+------------+------------+------------+------------
+    anon          | category   | t          | f          | f          | f
+    anon          | products   | t          | f          | f          | f
+    authenticated | category   | t          | f          | f          | f
+    authenticated | products   | t          | f          | f          | f
+   
+   
+   -- Row policies (there are no write policies)
+    tablename |           policyname            |  cmd   |        roles         |     qual     
+   -----------+---------------------------------+--------+----------------------+--------------
+    category  | Catalogue categories are public | SELECT | {anon,authenticated} | true
+    products  | Available products are public   | SELECT | {anon,authenticated} | is_available
+   
+   
+   -- Auth accounts live in auth.users, which neither client role can read (and the Data API does not expose the auth schema)
+    anon_can_read_auth_users | authenticated_can_read_auth_users 
+   --------------------------+-----------------------------------
+    f                        | f
+
+2. Local Data API (http://127.0.0.1:54321), reads as each client role
+  PASS  signed-in local test user holds a JWT with role "authenticated"
+  PASS  anon          GET category  → HTTP 200, 5 rows
+  PASS  anon          GET products  → HTTP 200, 23 rows, all is_available = true
+  PASS  anon          GET users     → HTTP 404 (PGRST205) auth accounts are not exposed
+  PASS  authenticated GET category  → HTTP 200, 5 rows
+  PASS  authenticated GET products  → HTTP 200, 23 rows, all is_available = true
+  PASS  authenticated GET users     → HTTP 404 (PGRST205) auth accounts are not exposed
+
+3. Hosted project (https://<project-ref>.supabase.co), guest reads only
+  PASS  anon          GET category  → HTTP 200, 5 rows
+  PASS  anon          GET products  → HTTP 200, 23 rows
+
+4. Writes
+   Not attempted in this run. The privilege table above shows INSERT/UPDATE/DELETE = f for both
+   client roles on both tables and no write policies, so Postgres refuses any write before RLS.
+   The A8 run sent real write attempts to the hosted project: PATCH and POST → 401, code 42501
+   "permission denied for table products" (docs/a8.md, tests 6–7).
+
+Result: ALL PASS

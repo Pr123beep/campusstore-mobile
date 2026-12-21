@@ -1,0 +1,128 @@
+[
+  {
+    "id": "I1",
+    "name": "Guest opens the app → live catalogue: every category in the database is on Home (no sign-in needed)",
+    "ok": true,
+    "detail": "Stationery, Snacks & Drinks, Study Gear, Bottles & Flasks, Room Essentials"
+  },
+  {
+    "id": "I2",
+    "name": "Guest taps Account → /signup; no profile or private UI is shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "I3",
+    "name": "Guest adds and edits: Gel Pens ×2 (₹99) + Sticky Notes (₹45) → bar \"3 items, ₹243.00\"; + Iced Cold Coffee (₹45) → \"4 items, ₹288.00\"",
+    "ok": true,
+    "detail": "3 items, ₹243.00 → 4 items, ₹288.00"
+  },
+  {
+    "id": "I4",
+    "name": "Cart screen: total ₹288.00 for 4 items, Gel Pens line ₹198.00; − on Gel Pens → ₹189.00 for 3 items, line ₹99.00",
+    "ok": true,
+    "detail": "₹288.00 for 4 items / ₹198.00 → ₹189.00 for 3 items / ₹99.00"
+  },
+  {
+    "id": "I5",
+    "name": "Signup through the form → Supabase Auth account (full_name metadata) → /profile shows that account’s name and email",
+    "ok": true,
+    "detail": "auth.users full_name = Meera Iyer"
+  },
+  {
+    "id": "I6",
+    "name": "Profile → Continue shopping: basket kept across sign-up (\"3 items, ₹189.00\"); + Wireless Mouse (₹549) → \"4 items, ₹738.00\"; cart total agrees",
+    "ok": true,
+    "detail": "3 items, ₹189.00 → 4 items, ₹738.00; cart ₹738.00 for 4 items"
+  },
+  {
+    "id": "I7",
+    "name": "Sign out → /signup, no stored session; Home has no basket bar; /cart \"Your cart is empty\"",
+    "ok": true,
+    "detail": "bar hidden"
+  },
+  {
+    "id": "I8",
+    "name": "Logged out: nothing private is rendered anywhere (Home, /cart, /profile deep link → /signup)",
+    "ok": true,
+    "detail": "{\"leakHome\":[],\"cartLeak\":false,\"leakDeep\":[]}"
+  },
+  {
+    "id": "I9",
+    "name": "Returning sign-in with the same account → its profile; the old basket is not restored (bar hidden)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M1",
+    "name": "Missing configuration (build with no .env): Home \"Couldn’t load categories\" + setup hint (no pointless Retry), category \"Catalogue unavailable\", profile \"Accounts are unavailable\", sign-in \"Supabase is not configured…\"; no crash",
+    "ok": true,
+    "detail": "page errors 0"
+  },
+  {
+    "id": "M2",
+    "name": "Offline catalogue: Home → \"Couldn’t load categories\" + \"You seem to be offline…\" (no stale/mock data, no raw error) → Retry online works; category opened offline → same plain message, 0 cards → Retry online → 7 products",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M3",
+    "name": "Offline auth: sign-in → \"Couldn’t reach the account server…\", stays on the form, no session; online the same form signs in. Profile offline → \"can’t be reached\" + Retry with no account details; online Retry → profile",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M4",
+    "name": "Invalid category (/category/999, /abc, /-1) → \"Category not found\", no products; Back to Home works",
+    "ok": true,
+    "detail": "999: 0 cards; abc: 0 cards; -1: 0 cards"
+  },
+  {
+    "id": "M5",
+    "name": "Invalid credentials: wrong password and unknown email both → \"Email or password is incorrect.\" (same message), stay on /signup, no session",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M6",
+    "name": "Session restart: reload and close/reopen the app → still A’s profile, with only the one password sign-in",
+    "ok": true,
+    "detail": "token grants: password"
+  },
+  {
+    "id": "M7",
+    "name": "Two users, one device: A fills a basket and signs out; B signs in → only B’s identity, empty basket; A’s name/email never rendered after A signed out",
+    "ok": true,
+    "detail": "A basket 2 items, ₹144.00 → B basket hidden; leaks []"
+  },
+  {
+    "id": "M8",
+    "name": "Catalogue permissions: anon and authenticated can read both tables; both hold SELECT only (no INSERT/UPDATE/DELETE), RLS on, no write policies, auth.users unreadable (docs/evidence/a20-policy-checks.txt)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M9",
+    "name": "No-session signup (confirmation ON): user created but no session → \"Check your email\", stays on /signup, nothing stored; /profile → /signup",
+    "ok": true,
+    "detail": "{\"url\":\"http://localhost:8081/signup\",\"keys\":0,\"confirmed\":\"f\"}"
+  },
+  {
+    "id": "M10",
+    "name": "Signing in before confirming → \"…hasn’t been confirmed yet\", no session",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "M11",
+    "name": "No password or token printed to the console",
+    "ok": true,
+    "detail": "77 lines"
+  },
+  {
+    "id": "M12",
+    "name": "No page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

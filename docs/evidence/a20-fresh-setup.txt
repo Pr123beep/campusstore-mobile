@@ -1,0 +1,35 @@
+A20 fresh setup, following README → Setup only (2026-12-21)
+
+Database: local Supabase stack reset to an empty database (`supabase db reset`: no tables, no users),
+standing in for "a new developer's own Supabase project".
+App: a fresh `git clone --branch milestones` of the published repository (commit 83e1621) in an empty folder.
+
+1. npm install
+   added 816 packages in 9s
+
+2. SQL files from database/, in README order (psql, ON_ERROR_STOP=1): all three ran without errors
+   == schema.sql      (no output)
+   == seed.sql        (no output)
+   == permissions.sql
+   NOTICE: policy "Catalogue categories are public" ... does not exist, skipping   (expected: drop-if-exists on a new database)
+   NOTICE: policy "Available products are public" ... does not exist, skipping
+    relname  | relrowsecurity          grantee       | table_name | privileges
+    category | t                       anon          | category   | SELECT
+    products | t                       authenticated | category   | SELECT
+                                       anon          | products   | SELECT
+                                       authenticated | products   | SELECT
+    category | Catalogue categories are public | SELECT | {anon,authenticated} | true
+    products | Available products are public   | SELECT | {anon,authenticated} | is_available
+   Result: 5 categories, 22 products.
+   → Finding: the README said "5 categories and 23 products". The 23rd (Coloured A4 Sheets) was added by hand
+     in A7 and is documented only at the end of seed.sql. README corrected in A20.
+
+3. cp .env.example .env, then filled in the two placeholders (project URL + publishable key). No other edits.
+   `git status` in the clone: clean (.env is ignored).
+
+4. npx expo start --web
+   Home → "Shop by Category" with all 5 database categories (Stationery, Snacks & Drinks, Study Gear,
+   Bottles & Flasks, Room Essentials); Stationery → "6 products", 6 product cards (= rows in the database);
+   0 page errors. Screenshots: docs/a20-fresh-setup-home.png, docs/a20-fresh-setup-stationery.png
+
+Afterwards the hand-added A7 product was inserted again (5 categories, 23 products) so the local stack matches the hosted project.

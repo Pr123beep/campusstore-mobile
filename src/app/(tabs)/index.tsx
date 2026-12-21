@@ -16,6 +16,7 @@ import FloatingCartBar, { FLOATING_CART_BAR_SPACE } from '@/components/FloatingC
 import { Brand } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
+import { describeLoadError } from '@/utils/load-error';
 import { supabase, supabaseConfigError } from '@utils/supabase';
 
 // CampusStore Home: the A1 header, a controlled search box and the live category grid.
@@ -63,7 +64,8 @@ export default function HomeScreen() {
           .order('id', { ascending: true });
         if (!isActive) return;
         if (error) {
-          setLoadState({ status: 'error', message: error.message });
+          // A20: a plain sentence, not the raw error ("TypeError: Failed to fetch")
+          setLoadState({ status: 'error', message: describeLoadError(error) });
           return;
         }
         setLoadState({ status: 'ready', categories: ((data ?? []) as CategoryRow[]).map(toCategory) });
@@ -72,7 +74,7 @@ export default function HomeScreen() {
         if (!isActive) return;
         setLoadState({
           status: 'error',
-          message: err instanceof Error ? err.message : 'Network request failed',
+          message: describeLoadError(err instanceof Error ? err : { message: 'Network request failed' }),
         });
       }
     }

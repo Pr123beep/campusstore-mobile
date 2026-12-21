@@ -1,0 +1,12 @@
+✔ starts empty: count of anything is 0 (0.462875ms)
+✔ adding a ₹50 notebook twice gives ONE row with count 2 (0.119916ms)
+✔ same display name, different id → two independent rows (0.077583ms)
+✔ add never mutates the previous array or its rows (0.091292ms)
+✔ package quantity is not the cart count (0.250542ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

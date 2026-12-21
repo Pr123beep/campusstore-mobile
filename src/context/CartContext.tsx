@@ -1,0 +1,46 @@
+import { createContext, useContext, useState, type ReactNode } from 'react';
+
+import { addProduct, countOf } from '@/context/cart-operations';
+import type { CartItem } from '@/types/cart';
+import type { Product } from '@/types/product';
+
+// What every screen can read and call through useCart().
+type CartContextType = {
+  cartItems: CartItem[];
+  addToCart: (product: Product) => void;
+  getProductCount: (productId: string) => number;
+};
+
+// undefined until a CartProvider is above the component, so useCart can report a clear error.
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+/**
+ * Holds the one shared basket. It is mounted once, around the root Stack in src/app/_layout.tsx,
+ * so the basket survives moving between Home and any category. A provider inside a category
+ * screen would be created again (empty) every time that screen opened.
+ */
+export function CartProvider({ children }: { children: ReactNode }) {
+  // The only cart state in the app. It starts empty and lives in memory.
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  // Functional update: React passes the latest rows, so quick repeated taps never work from an
+  // old copy, and addProduct returns a new array instead of changing the old one.
+  const addToCart = (product: Product) => {
+    setCartItems((prev) => addProduct(prev, product));
+  };
+
+  const getProductCount = (productId: string) => countOf(cartItems, productId);
+
+  return (
+    <CartContext.Provider value={{ cartItems, addToCart, getProductCount }}>{children}</CartContext.Provider>
+  );
+}
+
+/** Read the shared cart. Throws a readable error if a screen is rendered outside CartProvider. */
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
+}

@@ -3,11 +3,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import CartTestCount from '@/components/CartTestCount';
 import ProductCard from '@/components/ProductCard';
 import { Brand } from '@/constants/theme';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
-import { showAlert } from '@/utils/show-alert';
 import { supabase, supabaseConfigError } from '@utils/supabase';
 
 // Rows exactly as PostgREST returns them: bigint ids and numeric prices arrive as numbers.
@@ -103,10 +103,6 @@ export default function CategoryScreen() {
     };
   }, [id, requestKey]);
 
-  // Placeholder only: there is no cart yet, so ADD just confirms which product was pressed.
-  const handleAdd = (product: Product) => {
-    showAlert('Cart coming soon', `${product.name} (₹${product.price}) can be added once the cart arrives.`);
-  };
   // Opened from a deep link there is no screen to go back to, so fall back to Home.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -187,17 +183,20 @@ export default function CategoryScreen() {
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 24 }]}
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            {item.product ? <ProductCard product={item.product} onAdd={handleAdd} /> : null}
+            {item.product ? <ProductCard product={item.product} /> : null}
           </View>
         )}
         ListHeaderComponent={
-          <View style={styles.hero}>
-            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
-            <View style={styles.heroText}>
-              <Text style={styles.heading}>{category.name}</Text>
-              {/* counts real products only, never the filler cell */}
-              <Text style={styles.subheading}>{countLabel}</Text>
+          <View style={styles.header}>
+            <View style={styles.hero}>
+              <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
+              <View style={styles.heroText}>
+                <Text style={styles.heading}>{category.name}</Text>
+                {/* counts real products only, never the filler cell */}
+                <Text style={styles.subheading}>{countLabel}</Text>
+              </View>
             </View>
+            <CartTestCount />
           </View>
         }
         ListEmptyComponent={
@@ -236,11 +235,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
   },
+  header: {
+    marginBottom: 16,
+  },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    marginBottom: 16,
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,

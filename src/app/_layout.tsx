@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Brand } from '@/constants/theme';
+import { CartProvider } from '@/context/CartContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,21 +22,25 @@ const campusStoreTheme = {
 
 // Root Stack: the (tabs) group (Home / Explore) is its first screen, and detail screens such as
 // category/[id] are pushed on top of it, so they get a header with a Back button.
+// CartProvider wraps the whole Stack exactly once, so every screen shares one basket and it is not
+// reset when a screen is pushed or popped.
 export default function RootLayout() {
   return (
-    <ThemeProvider value={campusStoreTheme}>
-      <AnimatedSplashOverlay />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: Brand.card },
-          headerTintColor: Brand.navy,
-          headerTitleStyle: { fontWeight: '700', color: Brand.textDark },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: Brand.pageBackground },
-        }}>
-        {/* title is what the Back button on detail screens reads: "Home". */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-      </Stack>
-    </ThemeProvider>
+    <CartProvider>
+      <ThemeProvider value={campusStoreTheme}>
+        <AnimatedSplashOverlay />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: Brand.card },
+            headerTintColor: Brand.navy,
+            headerTitleStyle: { fontWeight: '700', color: Brand.textDark },
+            headerShadowVisible: false,
+            contentStyle: { backgroundColor: Brand.pageBackground },
+          }}>
+          {/* title is what the Back button on detail screens reads: "Home". */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+        </Stack>
+      </ThemeProvider>
+    </CartProvider>
   );
 }

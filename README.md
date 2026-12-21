@@ -72,17 +72,22 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-8` | Secure Data API + Postman verification | [docs/a8.md](docs/a8.md) | ✅ Done |
 | `assignment-9` | Expo SDK integration + live Home categories | [docs/a9.md](docs/a9.md) | ✅ Done |
 | `assignment-10` | Live category products + two-column grid | [docs/a10.md](docs/a10.md) | ✅ Done |
+| `assignment-11` | Shared cart foundation (Context + provider + useCart) | [docs/a11.md](docs/a11.md) | ✅ Done |
+| `assignment-12` | ADD becomes a quantity selector | | ⏳ |
+| `assignment-13` | Floating cart summary | | ⏳ |
+| `assignment-14` | Interactive cart screen | | ⏳ |
+| `assignment-15` | Complete and harden the shopping flow | | ⏳ |
 
-## Latest change (A10)
-- The category screen loads its details and products **live from Supabase**:
-  - `maybeSingle()` for the category, `eq('category_id', id)` for the products;
-  - both sent together with `Promise.all`;
-  - refetched whenever the route ID changes, with stale results ignored.
-- The local catalogue files are deleted. `Product` now lives in `src/types/product.ts` and uses `category_id`.
-- Loading, request failure (with Try again), category not found and the empty category are four separate states.
-- The odd-count filler cell and the ADD placeholder alert are unchanged.
+## Latest change (A11)
+- **ADD now adds to a real, shared cart.** A `CartProvider` wraps the root Stack once, and every screen reads the same basket through `useCart()`.
+- Rows are `CartItem { product, count }`, identified by product ID.
+  - Adding updates the existing row (`find` + `map`) or appends a new one, always through a functional `setCartItems(prev => …)`.
+  - Updates never change the old array.
+- A temporary "Cart (test count)" pill and an "In cart: N" line on each card make the shared state visible for testing.
+- The cart lives in memory only, so a full reload empties it.
+- Previous milestone: [A10, live catalogue](docs/a10.md).
 
-Full details are in [docs/a10.md](docs/a10.md).
+Full details are in [docs/a11.md](docs/a11.md).
 
 ## Database (Supabase)
 ```text
@@ -103,16 +108,17 @@ category (1) ──────────< products (many)
 
 ## Navigation flow
 ```text
-Root Stack (src/app/_layout.tsx)
-├── (tabs)
-│   ├── Home (index.tsx) ── live categories · search preview ── tap → /category/[id]
-│   └── Explore (explore.tsx)
-└── category/[id].tsx  (live: category + products from Supabase)
-      ├── loading → "Loading products…"
-      ├── request failed → "Couldn’t load this category" + Try again
-      ├── not found / bad ID → "Category not found" + Back to Home
-      ├── found, no products → ListEmptyComponent ("No products here yet")
-      └── found + products → FlatList grid (header: name + count), ADD → alert
+CartProvider (one shared basket for every screen below)
+└── Root Stack (src/app/_layout.tsx)
+    ├── (tabs)
+    │   ├── Home (index.tsx) ── live categories · search preview ── tap → /category/[id]
+    │   └── Explore (explore.tsx)
+    └── category/[id].tsx  (live: category + products from Supabase)
+          ├── loading → "Loading products…"
+          ├── request failed → "Couldn’t load this category" + Try again
+          ├── not found / bad ID → "Category not found" + Back to Home
+          ├── found, no products → ListEmptyComponent ("No products here yet")
+          └── found + products → FlatList grid (header: name + count), ADD → shared cart
 ```
 
 ## TypeScript models
@@ -128,6 +134,12 @@ export type Product = {
   category_id: string;
   quantity: string; // pack size, e.g. "750 ml · with clip"
   price: number;    // rupees; ₹ is added in the UI
+};
+
+// src/types/cart.ts — one row per product id in the shared cart
+export type CartItem = {
+  product: Product;
+  count: number;    // units selected (≥ 1), NOT the package quantity above
 };
 ```
 Database IDs arrive as numbers and are converted to strings, because route parameters are strings. Prices are converted with `Number(...)`.
@@ -150,15 +162,19 @@ src/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
   components/
     CategoryCard.tsx   # reusable category tile
-    ProductCard.tsx    # reusable product tile with onAdd
+    ProductCard.tsx    # reusable product tile; adds to the shared cart
+    CartTestCount.tsx  # TEMPORARY A11 test count (units · rows)
   types/
     category.ts        # Category
     product.ts         # Product
-  utils/
-    show-alert.ts      # Alert.alert on iOS/Android
-    show-alert.web.ts  # browser dialog on web
+    cart.ts            # CartItem { product, count }
+  context/
+    CartContext.tsx    # CartProvider + useCart: the one shared basket
+    cart-operations.ts # pure, immutable cart operations (unit-tested)
   constants/
     theme.ts           # Brand palette
+tests/
+  cart-operations.test.mjs  # npm run test:cart (plain Node)
 docs/                  # per-milestone notes, screenshots, database evidence
 .env.example           # empty placeholders; copy to .env
 ```
@@ -170,7 +186,9 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | Type "  desk lamp " | "Searching for: “desk lamp”" + ✕ clear button; data not filtered | ✅ |
 | Tap each of the 5 categories | `/category/<id>` shows only that category's products from Supabase (7 / 5 / 4 / 3 / 4) | ✅ |
 | Odd product count (Bottles & Flasks: 3) | Last card stays half width; header says 3 | ✅ |
-| ADD on any product | Alert naming that product and its database price; no cart | ✅ |
+| ADD the same product twice | One cart row with count 2; "In cart: 2" on the card | ✅ |
+| Two products with the same name, different IDs | Two independent cart rows | ✅ |
+| Add, switch categories, come back | Counts unchanged on every screen | ✅ |
 | Header Back / tabs | Back returns Home; Explore ↔ Home | ✅ |
 | `/category/999` or `/category/abc` | "Category not found" + Back to Home | ✅ |
 | Slow network | "Loading categories…" / "Loading products…" | ✅ |

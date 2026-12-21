@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CartTestCount from '@/components/CartTestCount';
 import CategoryCard from '@/components/CategoryCard';
 import { Brand } from '@/constants/theme';
 import type { Category } from '@/types/category';
@@ -168,6 +169,9 @@ export default function HomeScreen() {
             Searching for: “{trimmedQuery}”
           </Text>
         ) : null}
+
+        {/* A11 testing aid: the shared cart, visible on Home too */}
+        <CartTestCount />
 
         {/* ---------- Shop by Category ---------- */}
         <View style={styles.section}>

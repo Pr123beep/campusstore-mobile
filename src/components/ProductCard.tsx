@@ -1,15 +1,19 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Brand } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
 
 type ProductCardProps = {
   product: Product;
-  // Typed callback: the card only reports which product was added; the screen decides what happens.
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductCard({ product, onAdd }: ProductCardProps) {
+// The card talks to the shared cart itself, so every screen that shows a ProductCard adds to the
+// same basket and shows the same count. It keeps no count of its own.
+export default function ProductCard({ product }: ProductCardProps) {
+  const { addToCart, getProductCount } = useCart();
+  const inCart = getProductCount(product.id);
+
   return (
     <View style={styles.card}>
       <View style={styles.imageBox}>
@@ -25,8 +29,14 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
         {product.name}
       </Text>
 
+      {/* package size ("A5 · 100 pages"), which is NOT the number of units in the cart */}
       <Text style={styles.pack} numberOfLines={1}>
         {product.quantity}
+      </Text>
+
+      {/* A11 testing aid: this product's count, read from the shared cart */}
+      <Text style={styles.inCart} accessibilityLabel={`${inCart} of ${product.name} in cart`}>
+        {inCart > 0 ? `In cart: ${inCart}` : ' '}
       </Text>
 
       <View style={styles.bottomRow}>
@@ -34,7 +44,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
         <Text style={styles.price}>₹{product.price}</Text>
         <Pressable
           style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-          onPress={() => onAdd(product)}
+          onPress={() => addToCart(product)}
           accessibilityRole="button"
           accessibilityLabel={`Add ${product.name}`}>
           <Text style={styles.addText}>ADD</Text>
@@ -73,9 +83,15 @@ const styles = StyleSheet.create({
   },
   pack: {
     marginTop: 4,
-    marginBottom: 12,
     fontSize: 12,
     color: Brand.textMuted,
+  },
+  inCart: {
+    marginTop: 2,
+    marginBottom: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    color: Brand.green,
   },
   bottomRow: {
     marginTop: 'auto',

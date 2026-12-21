@@ -7,8 +7,11 @@ Built with **Expo + React Native + TypeScript + Expo Router**. It's a browsing i
 
 ```bash
 npm install
+cp .env.example .env   # then fill in YOUR Supabase project URL + publishable key
 npx expo start
 ```
+
+The app needs a Supabase project with the tables and data from [`database/`](database). Run `schema.sql`, `seed.sql` and `permissions.sql` in the SQL Editor. Without a `.env`, Home shows a "Supabase is not configured" message instead of crashing.
 
 Then scan the QR code with **Expo Go** (Android/iOS), or press `i` for the iOS simulator, `a` for the Android emulator, `w` for web.
 
@@ -26,16 +29,15 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-6` | Supabase project + relational schema | [docs/a6.md](docs/a6.md) | ✅ Done |
 | `assignment-7` | Seed campus catalogue + SQL exercises | [docs/a7.md](docs/a7.md) | ✅ Done |
 | `assignment-8` | Secure Data API + Postman verification | [docs/a8.md](docs/a8.md) | ✅ Done |
-| `assignment-9` | Expo SDK integration + live Home categories | | ⏳ |
+| `assignment-9` | Expo SDK integration + live Home categories | [docs/a9.md](docs/a9.md) | ✅ Done |
 | `assignment-10` | Live category products + two-column grid | | ⏳ |
 
-## Latest change (A8)
-- The catalogue is now a **read-only public API**.
-  - Both client roles (`anon`, `authenticated`) have SELECT grants only, RLS stays on, and products with `is_available = false` are hidden.
-  - Guest writes fail with `401 / 42501 permission denied`.
-- Verified with a Postman collection run by newman: 19/19 assertions passed, with redacted evidence.
+## Latest change (A9)
+- Home now loads categories **live from Supabase**, using `@supabase/supabase-js`, a root `utils/supabase.ts` client and `EXPO_PUBLIC_*` env vars.
+- It has distinct loading, error (with Try again), empty and missing-config states, normalises database IDs to strings, and guards against stale responses.
+- The category screen still uses local data until A10.
 
-Full details are in [docs/a8.md](docs/a8.md).
+Full details are in [docs/a9.md](docs/a9.md).
 
 ## Database (Supabase)
 ```text

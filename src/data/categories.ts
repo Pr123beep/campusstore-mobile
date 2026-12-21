@@ -1,10 +1,7 @@
-// The category model and the local campus catalogue (Assignment 2).
-// IDs are strings, the shape a route parameter will have once categories open their own screen.
-export type Category = {
-  id: string;
-  name: string;
-  image: string;
-};
+import type { Category } from '@/types/category';
+
+// TEMPORARY (A9): Home now loads categories from Supabase. The category screen still looks up
+// these local records until A10, so their ids match the ids generated in the database (1–5).
 
 // Photos: Unsplash (free licence), square-cropped by Unsplash's image CDN.
 export const categories: Category[] = [

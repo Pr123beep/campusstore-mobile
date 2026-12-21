@@ -1,16 +1,91 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
 import { Brand } from '@/constants/theme';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase, supabaseConfigError } from '@utils/supabase';
 
-// CampusStore Home: the A1 header, a controlled search box and the category grid.
+// CampusStore Home: the A1 header, a controlled search box and the live category grid.
 // Every piece of text sits inside a <Text>, never directly inside a <View>.
 
+// One row as the database returns it: ids are numbers in PostgreSQL.
+type CategoryRow = {
+  id: number;
+  name: string;
+  image: string;
+};
+
+// Route params are strings, so ids are normalised once, here, when the data arrives.
+const toCategory = (row: CategoryRow): Category => ({
+  id: String(row.id),
+  name: row.name,
+  image: row.image,
+});
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; categories: Category[] };
+
 export default function HomeScreen() {
+  // Missing .env is known before any request, so it starts as an error instead of a crash.
+  const [loadState, setLoadState] = useState<LoadState>(() =>
+    supabase ? { status: 'loading' } : { status: 'error', message: supabaseConfigError ?? '' }
+  );
+  // Bumped by "Try again" to run the effect once more.
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    // Set to false by the cleanup: a response that arrives after this screen unmounted (or after
+    // a newer request started) is ignored instead of updating stale state.
+    let isActive = true;
+
+    async function loadCategories() {
+      try {
+        const { data, error } = await client
+          .from('category')
+          .select('id, name, image')
+          .order('id', { ascending: true });
+        if (!isActive) return;
+        if (error) {
+          setLoadState({ status: 'error', message: error.message });
+          return;
+        }
+        setLoadState({ status: 'ready', categories: ((data ?? []) as CategoryRow[]).map(toCategory) });
+      } catch (err) {
+        // fetch itself failed: offline, DNS, blocked request…
+        if (!isActive) return;
+        setLoadState({
+          status: 'error',
+          message: err instanceof Error ? err.message : 'Network request failed',
+        });
+      }
+    }
+
+    loadCategories();
+    return () => {
+      isActive = false;
+    };
+  }, [attempt]);
+
+  const retry = () => {
+    setLoadState({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  };
+
   // Controlled input: the TextInput always shows searchQuery, and every keystroke updates it.
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
@@ -102,14 +177,42 @@ export default function HomeScreen() {
             stationery, snacks, study gear, water bottles and room essentials, all in one
             place on campus.
           </Text>
-          {/* One reusable card per category in the array; the id is the stable key. */}
-          <View style={styles.categoryGrid}>
-            {categories.map((category) => (
-              <View key={category.id} style={styles.categoryCell}>
-                <CategoryCard category={category} onPress={handleCategoryPress} />
-              </View>
-            ))}
-          </View>
+          {loadState.status === 'loading' ? (
+            <View style={styles.stateBox} accessibilityLiveRegion="polite">
+              <ActivityIndicator color={NAVY} />
+              <Text style={styles.stateText}>Loading categories…</Text>
+            </View>
+          ) : loadState.status === 'error' ? (
+            <View style={[styles.stateBox, styles.errorBox]} accessibilityLiveRegion="polite">
+              <Text style={styles.stateTitle}>Couldn’t load categories</Text>
+              <Text style={styles.stateText}>{loadState.message}</Text>
+              {supabase ? (
+                <Pressable
+                  style={({ pressed }) => [styles.retryButton, pressed && styles.retryPressed]}
+                  onPress={retry}
+                  accessibilityRole="button"
+                  accessibilityLabel="Try loading categories again">
+                  <Text style={styles.retryText}>Try again</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : loadState.categories.length === 0 ? (
+            <View style={styles.stateBox}>
+              <Text style={styles.stateTitle}>No categories yet</Text>
+              <Text style={styles.stateText}>
+                The campus store hasn’t added any categories. Check back soon.
+              </Text>
+            </View>
+          ) : (
+            // One reusable card per fetched category; the normalised id is the stable key.
+            <View style={styles.categoryGrid}>
+              {loadState.categories.map((category) => (
+                <View key={category.id} style={styles.categoryCell}>
+                  <CategoryCard category={category} onPress={handleCategoryPress} />
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
         {/* ---------- Campus tip ---------- */}
@@ -265,6 +368,47 @@ const styles = StyleSheet.create({
   // Shop by Category
   section: {
     gap: 8,
+  },
+  stateBox: {
+    marginTop: 6,
+    padding: 20,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#DCE1EC',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    gap: 8,
+  },
+  errorBox: {
+    borderColor: '#F3C1BC',
+    backgroundColor: '#FFF5F4',
+  },
+  stateTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: TEXT_DARK,
+    textAlign: 'center',
+  },
+  stateText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: TEXT_MUTED,
+    textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    backgroundColor: NAVY,
+  },
+  retryPressed: {
+    opacity: 0.85,
+  },
+  retryText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   sectionTitle: {
     fontSize: 22,

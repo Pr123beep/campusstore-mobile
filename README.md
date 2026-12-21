@@ -78,23 +78,20 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-14` | Interactive cart screen | [docs/a14.md](docs/a14.md) | ✅ Done |
 | `assignment-15` | Complete and harden the shopping flow | [docs/a15.md](docs/a15.md) | ✅ Done |
 | `assignment-16` | Signup / sign-in form with validation | [docs/a16.md](docs/a16.md) | ✅ Done |
+| `assignment-17` | Form connected to Supabase Auth | [docs/a17.md](docs/a17.md) | ✅ Done |
 
-## Latest change (A16)
-- **New account screen** at `/signup`, opened by the 👤 button on Home. It has two modes:
-  - **Create account**: full name, email, password, confirm.
-  - **Sign in**: email and password only.
-- **Validation** runs on submit and then live:
-  - required fields;
-  - a reasonable email format;
-  - signup passwords of at least 8 characters;
-  - an exact confirmation match.
-  Name and email are trimmed; passwords never are.
-- **Switching modes** clears both passwords and every error, and keeps name and email.
-- **Accessibility and keyboard**: errors are announced, and focus jumps to the first invalid field. The form scrolls and avoids the keyboard.
-- **Not connected yet**: a valid form shows a local "Not signed in" message only. Nothing is sent and no session exists; A17 connects Supabase Auth.
-- Previous milestone: [A15, shopping flow hardened](docs/a15.md).
+## Latest change (A17)
+- **The account form now uses Supabase Auth.**
+  - Create account calls `signUp` and saves the full name as user metadata.
+  - Sign in calls `signInWithPassword`.
+- **Only a real session signs you in.** With email confirmation on, signup returns no session, so the app shows "Check your email" and grants nothing.
+- **Pending state**: while a request runs, the button shows a spinner and locks. Extra taps send no extra requests (5 extra taps → 1 request).
+- **Errors**: wrong password, unknown email, an existing account, offline and missing `.env` each give one short message. The form stays put.
+- **Passwords** are cleared after success and never logged or stored by the app.
+- **Separate dev project**: auth is developed against a local Supabase stack (`npx supabase start`, config in `supabase/`).
+- Previous milestone: [A16, account form](docs/a16.md).
 
-Full details are in [docs/a16.md](docs/a16.md).
+Full details are in [docs/a17.md](docs/a17.md).
 
 ## Cart (A11–A15)
 ```ts
@@ -133,7 +130,8 @@ CartProvider (one shared basket for every screen below)
     │   ├── Home (index.tsx) ── live categories · search preview ── tap → /category/[id]
     │   └── Explore (explore.tsx)
     ├── cart.tsx  (/cart: rows + Cart Total, or "Your cart is empty" + Start Shopping)
-    ├── signup.tsx  (/signup: Create account ↔ Sign in form; ?mode=signin opens sign-in)
+    ├── signup.tsx  (/signup: Create account ↔ Sign in → Supabase Auth; session → replace('/profile'))
+    ├── profile.tsx (/profile: temporary "You’re signed in" page; no session → /signup)
     └── category/[id].tsx  (live: category + products from Supabase)
           ├── loading → "Loading products…"
           ├── request failed → "Couldn’t load this category" + Try again
@@ -182,7 +180,8 @@ src/
     category/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
     cart.tsx           # /cart: cart rows, Clear cart, Cart Total, empty state
-    signup.tsx         # /signup: account form, Create account ↔ Sign in modes
+    signup.tsx         # /signup: account form → supabase.auth.signUp / signInWithPassword
+    profile.tsx        # /profile (temporary until A18)
   components/
     CategoryCard.tsx   # reusable category tile
     ProductCard.tsx    # reusable product tile (image, name, pack size, price, selector)
@@ -199,6 +198,7 @@ src/
   utils/
     format.ts          # ₹ amounts with two decimals, "1 item" / "3 items"
     auth-validation.ts # account form rules (pure, unit-tested)
+    auth-result.ts     # Auth response → signed-in / needs-confirmation / error message
     confirm-action.ts  # Alert.alert confirmation (confirm-action.web.ts: window.confirm)
   constants/
     theme.ts           # Brand palette
@@ -206,6 +206,7 @@ tests/
   cart-operations.test.mjs  # npm run test:cart (plain Node, no extra packages)
   format.test.mjs           # ₹ formatting incl. Indian digit grouping
   auth-validation.test.mjs  # account form boundary cases
+  auth-result.test.mjs      # only a real session counts; error messages
 docs/                  # per-milestone notes, screenshots, database evidence
 .env.example           # empty placeholders; copy to .env
 ```
@@ -244,7 +245,11 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | 320 × 568 phone | Readable, two columns, scrolls | ✅ |
 | Account form: blank / malformed email / 7-char password / mismatch | Blocked with a message under each field; focus on the first | ✅ |
 | Account form: switch Create account ↔ Sign in | Passwords and errors cleared; sign-in has no confirmation | ✅ |
-| Account form: valid submit (A16) | Local "Not signed in" message; no request, no session | ✅ |
+| Sign up with a new email | Supabase Auth user with full_name; session → /profile | ✅ |
+| Wrong password / unknown email | "Email or password is incorrect."; stays on the form | ✅ |
+| Many taps while signing in | One request; button shows "Signing in…" | ✅ |
+| Offline sign-in | "Couldn’t reach the account server…"; works again once online | ✅ |
+| Signup with email confirmation on | "Check your email"; no session; /profile sends you to sign-in | ✅ |
 
 ## Known limitations
 - **Product and category photos are external Unsplash URLs.** On a slow connection they appear a moment after the card. If the host fails, the card keeps its layout with an empty image area.

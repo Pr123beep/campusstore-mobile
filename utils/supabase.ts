@@ -13,7 +13,8 @@ function findConfigError(): string | null {
   if (supabaseKey.startsWith('sb_secret_')) {
     return 'EXPO_PUBLIC_SUPABASE_KEY is a secret key. Use the publishable key (sb_publishable_…) in the app.';
   }
-  if (!/^https:\/\/.+/.test(supabaseUrl)) {
+  // https everywhere, except a local development stack (`npx supabase start`) on this machine.
+  if (!/^https:\/\/.+/.test(supabaseUrl) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(supabaseUrl)) {
     return 'EXPO_PUBLIC_SUPABASE_URL must be your project URL, e.g. https://<project-ref>.supabase.co';
   }
   return null;

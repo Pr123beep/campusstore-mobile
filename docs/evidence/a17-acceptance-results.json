@@ -1,0 +1,104 @@
+[
+  {
+    "id": "E1",
+    "name": "Signup creates a Supabase Auth user (full_name metadata) and its session opens /profile",
+    "ok": true,
+    "detail": "auth.users → Asha Verma|t; session keys 1; calls POST /auth/v1/signup"
+  },
+  {
+    "id": "E2",
+    "name": "router.replace: the form is not left in history behind /profile",
+    "ok": true,
+    "detail": "history length 2"
+  },
+  {
+    "id": "E3",
+    "name": "No password column in our public schema (Supabase Auth stores only a hash in auth.users)",
+    "ok": true,
+    "detail": "public password-like columns: 0"
+  },
+  {
+    "id": "E4",
+    "name": "Wrong password → \"Email or password is incorrect.\", stays on /signup, no session stored",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E5",
+    "name": "Unknown email gets the same message (does not reveal which accounts exist)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E6",
+    "name": "Correct password → session → /profile showing that account",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E7",
+    "name": "5 extra taps + Enter while \"Signing in…\" → exactly 1 request; inputs read-only while pending",
+    "ok": true,
+    "detail": "token requests: 1; email readOnly while pending: true"
+  },
+  {
+    "id": "E8",
+    "name": "Offline → \"Couldn’t reach the account server…\", no navigation, no session; back online the same form signs in",
+    "ok": true,
+    "detail": "error after 0.1s"
+  },
+  {
+    "id": "E9",
+    "name": "Signing up again with the same email → \"already exists\", no navigation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E10",
+    "name": "No .env (client is null) → \"Supabase is not configured…\" on submit; no crash, no navigation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E11",
+    "name": "The new account is listed in the Supabase dashboard (Authentication → Users)",
+    "ok": true,
+    "detail": "asha.mxwzdpy2@campusstore.test"
+  },
+  {
+    "id": "E12",
+    "name": "Confirmation ON: signUp returns a user but NO session → \"Check your email\", stays on /signup, passwords cleared, nothing stored",
+    "ok": true,
+    "detail": "auth.users unconfirmed: t"
+  },
+  {
+    "id": "E13",
+    "name": "Opening /profile without a session redirects to sign-in",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E14",
+    "name": "Signing in before confirming → \"This email address hasn’t been confirmed yet…\", no session",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "id": "E15",
+    "name": "The confirmation email reached the local inbox (Mailpit)",
+    "ok": true,
+    "detail": "inbox 0 → 1 messages"
+  },
+  {
+    "id": "E16",
+    "name": "No password or token ever printed to the console",
+    "ok": true,
+    "detail": "37 console lines checked"
+  },
+  {
+    "id": "E17",
+    "name": "No page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

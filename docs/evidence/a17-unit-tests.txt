@@ -1,0 +1,52 @@
+> npm run test:cart
+
+✔ a response with a real session is signed in (both modes) (1.352458ms)
+✔ signup that returns a user but no session needs confirmation — it is NOT signed in (0.185625ms)
+✔ an empty or malformed session never counts (0.308875ms)
+✔ an error always wins, even if data is present (0.197167ms)
+✔ wrong password does not say which half was wrong (0.163875ms)
+✔ network failures get one concise message (0.08675ms)
+✔ known server codes map to short, specific messages (0.159458ms)
+✔ unknown errors fall back to a generic message that never echoes server text (0.3925ms)
+✔ a complete signup form and a complete sign-in form are valid (1.779042ms)
+✔ blank submissions are blocked in both modes (0.324875ms)
+✔ whitespace-only name and email count as blank (0.165875ms)
+✔ malformed emails are blocked, reasonable ones pass (0.2425ms)
+✔ email is checked after trimming, so surrounding spaces are fine (0.114833ms)
+✔ signup password: 7 characters is too short, exactly 8 passes (0.118291ms)
+✔ password length is never measured after trimming (0.089458ms)
+✔ an emoji counts as one character (0.127917ms)
+✔ confirmation must match exactly: case and trailing spaces matter (2.991334ms)
+✔ sign-in never asks for a name or a confirmation, and has no length rule (0.499958ms)
+✔ the first invalid field follows screen order (0.276334ms)
+✔ payload trims name and email but never the password (0.162709ms)
+✔ starts empty: count of anything is 0 (1.038208ms)
+✔ adding a ₹50 notebook twice gives ONE row with count 2 (0.280166ms)
+✔ same display name, different id → two independent rows (0.104875ms)
+✔ add never mutates the previous array or its rows (0.144833ms)
+✔ package quantity is not the cart count (0.109958ms)
+✔ ADD → 1 → plus → 2 → minus → 1 → minus → row removed (ADD again) (0.119125ms)
+✔ decrementing an unknown id is a no-op: same array, other rows unchanged (0.571209ms)
+✔ decrement only touches its own row and never mutates (0.123334ms)
+✔ functional updates: five queued plus taps after ADD give 6 (0.138541ms)
+✔ two ₹50 notebooks + one ₹30 pen → 3 items, ₹130.00 (2 rows) (0.390834ms)
+✔ decrease the notebook once → 2 items, ₹80.00 (0.131917ms)
+✔ remove every unit → totals 0 (the bar hides at totalItems 0) (0.124958ms)
+✔ ₹80 × 2 and ₹25 × 3 → 5 units, 2 rows, ₹235.00 (0.079166ms)
+✔ remove the ₹80 row → ₹75.00 remains, the eraser row untouched (0.093334ms)
+✔ remove with an unknown id changes nothing (same array) (0.053375ms)
+✔ a price changed in the database reaches the cart row; the count stays (0.148167ms)
+✔ nothing changed → the same array (no re-render, no loop) (0.070958ms)
+✔ cart amounts: two decimals (1.255583ms)
+✔ amounts of ₹1,000 and more use Indian digit grouping (0.268416ms)
+✔ floating-point sums still print cleanly (0.099625ms)
+✔ shelf prices stay short (0.100834ms)
+✔ item counts (0.089167ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.116417

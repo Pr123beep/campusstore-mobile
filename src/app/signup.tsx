@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,28 +17,36 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '@/constants/theme';
+import { describeAuthError, interpretAuthResult, type AuthOutcome } from '@/utils/auth-result';
 import {
   EMPTY_AUTH_FORM,
   FIELDS_BY_MODE,
   MIN_PASSWORD_LENGTH,
   firstInvalidField,
+  toAuthPayload,
   validateAuthForm,
   type AuthField,
   type AuthFormValues,
   type AuthMode,
 } from '@/utils/auth-validation';
+import { supabase, supabaseConfigError } from '@utils/supabase';
 
 // One account screen, two modes. Signup asks for name, email, password and confirmation; sign-in
 // asks for email and password only. Every input is controlled: what is on screen is `values`.
 //
-// A16 scope: a valid submission only shows a local message. Nothing is sent anywhere yet and the
-// user is NOT signed in — connecting the form to Supabase Auth is A17.
+// A17: a valid form is sent to Supabase Auth (signUp / signInWithPassword) through the one shared
+// client. Only a response that carries a session opens /profile; passwords are never stored by us,
+// never logged, and are cleared once the server has answered successfully.
 
-const COPY: Record<AuthMode, { title: string; intro: string; submit: string; switchPrompt: string; switchAction: string }> = {
+const COPY: Record<
+  AuthMode,
+  { title: string; intro: string; submit: string; pending: string; switchPrompt: string; switchAction: string }
+> = {
   signup: {
     title: 'Create your account',
     intro: 'One CampusStore account for your basket and profile. Browsing stays open to everyone.',
     submit: 'Create account',
+    pending: 'Creating account…',
     switchPrompt: 'Already have an account?',
     switchAction: 'Sign in',
   },
@@ -45,6 +54,7 @@ const COPY: Record<AuthMode, { title: string; intro: string; submit: string; swi
     title: 'Welcome back',
     intro: 'Sign in with the email and password you used to create your account.',
     submit: 'Sign in',
+    pending: 'Signing in…',
     switchPrompt: 'New to CampusStore?',
     switchAction: 'Create an account',
   },
@@ -61,8 +71,22 @@ export default function AccountFormScreen() {
   // Errors stay hidden until the first submit, then follow every keystroke so they clear as soon
   // as the field is fixed.
   const [showErrors, setShowErrors] = useState(false);
-  // Local, non-sensitive feedback after a valid submit. Never contains the password.
+  // "Check your email" after a signup that returned no session. Never contains the password.
   const [notice, setNotice] = useState<string | null>(null);
+  // What the auth server (or the network) said, in one short sentence.
+  const [authError, setAuthError] = useState<string | null>(null);
+  // `pending` drives the UI; `inFlight` is the real guard. A ref changes synchronously, so a second
+  // press that lands before React re-renders the disabled button is still ignored.
+  const [pending, setPending] = useState(false);
+  const inFlight = useRef(false);
+  // A response that arrives after the user left the screen must not update it.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const inputRefs = useRef<Partial<Record<AuthField, TextInputInstance | null>>>({});
 
@@ -73,17 +97,18 @@ export default function AccountFormScreen() {
 
   const setField = (field: AuthField) => (text: string) => {
     setValues((prev) => ({ ...prev, [field]: text }));
-    setNotice(null); // the old "looks good" message no longer describes what is on screen
+    setAuthError(null); // the server's last answer was about the old values
   };
 
   const switchMode = (next: AuthMode) => {
-    if (next === mode) return;
+    if (next === mode || pending) return;
     setMode(next);
     // Never carry a typed password (or its errors) into the other mode. Name and email stay, so
     // a student who picked the wrong mode does not have to retype them.
     setValues((prev) => ({ ...prev, password: '', confirmPassword: '' }));
     setShowErrors(false);
     setNotice(null);
+    setAuthError(null);
   };
 
   const focusNext = (field: AuthField) => {
@@ -92,21 +117,65 @@ export default function AccountFormScreen() {
     else handleSubmit();
   };
 
-  const handleSubmit = () => {
+  const clearPasswords = () => setValues((prev) => ({ ...prev, password: '', confirmPassword: '' }));
+
+  const handleSubmit = async () => {
+    if (inFlight.current) return; // a request is already running: extra presses do nothing
+
     const found = validateAuthForm(mode, values);
     const firstInvalid = firstInvalidField(mode, found);
     setShowErrors(true);
+    setNotice(null);
     if (firstInvalid) {
-      setNotice(null);
+      setAuthError(null);
       inputRefs.current[firstInvalid]?.focus(); // jump to the first field that needs fixing
       return;
     }
-    // Valid, but deliberately not authenticated: nothing has been sent to a server.
-    setNotice(
-      mode === 'signup'
-        ? 'Details look good. Account creation is not connected yet, so no account was created and you are not signed in.'
-        : 'Details look good. Sign-in is not connected yet, so you are not signed in.'
-    );
+    if (!supabase) {
+      // Missing / invalid .env: explain instead of crashing. Nothing is sent.
+      setAuthError(supabaseConfigError);
+      return;
+    }
+
+    inFlight.current = true;
+    setPending(true);
+    setAuthError(null);
+    const payload = toAuthPayload(mode, values);
+    let outcome: AuthOutcome;
+    try {
+      const result =
+        payload.mode === 'signup'
+          ? await supabase.auth.signUp({
+              email: payload.email,
+              password: payload.password,
+              // stored by Supabase Auth as user metadata (auth.users.raw_user_meta_data), not in our tables
+              options: { data: { full_name: payload.fullName } },
+            })
+          : await supabase.auth.signInWithPassword({ email: payload.email, password: payload.password });
+      outcome = interpretAuthResult(mode, result);
+    } catch (err) {
+      // supabase-js normally returns errors, but a thrown fetch failure is handled the same way
+      outcome = { kind: 'error', message: describeAuthError(err as Error, mode) };
+    } finally {
+      inFlight.current = false;
+    }
+
+    if (!mounted.current) return;
+    setPending(false);
+    if (outcome.kind === 'signed-in') {
+      clearPasswords();
+      setShowErrors(false);
+      // replace, not push: Back from the profile must not return to a filled-in sign-in form
+      router.replace('/profile');
+    } else if (outcome.kind === 'needs-confirmation') {
+      clearPasswords();
+      setShowErrors(false);
+      setNotice(
+        `We sent a confirmation link to ${payload.email}. Open it, then sign in. You are not signed in yet.`
+      );
+    } else {
+      setAuthError(outcome.message); // stay on the form; nothing is granted
+    }
   };
 
   const goBack = () => {
@@ -186,6 +255,7 @@ export default function AccountFormScreen() {
                   key={option}
                   style={[styles.segmentButton, selected && styles.segmentButtonSelected]}
                   onPress={() => switchMode(option)}
+                  disabled={pending}
                   accessibilityRole="tab"
                   aria-selected={selected}
                   accessibilityLabel={option === 'signup' ? 'Create account mode' : 'Sign in mode'}>
@@ -214,6 +284,7 @@ export default function AccountFormScreen() {
                     style={[styles.input, error && styles.inputInvalid]}
                     value={values[field]}
                     onChangeText={setField(field)}
+                    editable={!pending}
                     placeholderTextColor={Brand.textSubtle}
                     returnKeyType={isLast ? 'go' : 'next'}
                     submitBehavior={isLast ? 'blurAndSubmit' : 'submit'}
@@ -243,23 +314,40 @@ export default function AccountFormScreen() {
 
             {notice ? (
               <View style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                <Text style={styles.noticeTitle}>Not signed in</Text>
+                <Text style={styles.noticeTitle}>Check your email</Text>
                 <Text style={styles.noticeText}>{notice}</Text>
               </View>
             ) : null}
 
+            {authError ? (
+              <View style={styles.authError} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                <Text style={styles.authErrorText}>{authError}</Text>
+              </View>
+            ) : null}
+
             <Pressable
-              style={({ pressed }) => [styles.submit, pressed && styles.submitPressed]}
+              style={({ pressed }) => [styles.submit, pressed && styles.submitPressed, pending && styles.submitPending]}
               onPress={handleSubmit}
+              disabled={pending}
               accessibilityRole="button"
-              accessibilityLabel={copy.submit}>
-              <Text style={styles.submitText}>{copy.submit}</Text>
+              accessibilityLabel={pending ? copy.pending : copy.submit}
+              aria-busy={pending}
+              aria-disabled={pending}>
+              {pending ? (
+                <View style={styles.pendingRow}>
+                  <ActivityIndicator color="#FFFFFF" />
+                  <Text style={styles.submitText}>{copy.pending}</Text>
+                </View>
+              ) : (
+                <Text style={styles.submitText}>{copy.submit}</Text>
+              )}
             </Pressable>
 
             <View style={styles.switchRow}>
               <Text style={styles.switchPrompt}>{copy.switchPrompt}</Text>
               <Pressable
                 onPress={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
+                disabled={pending}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={mode === 'signup' ? 'Switch to sign in' : 'Switch to create an account'}>
@@ -373,6 +461,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   submitPressed: { opacity: 0.85 },
+  submitPending: { opacity: 0.75 },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  authError: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F3C1BC',
+    backgroundColor: '#FFF5F4',
+    padding: 14,
+  },
+  authErrorText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: Brand.danger },
   submitText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
 
   switchRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },

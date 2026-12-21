@@ -44,6 +44,7 @@ export default function RootLayout() {
           <Stack.Screen name="cart" options={{ title: 'My Cart' }} dangerouslySingular />
           {/* Account form (A16). Singular for the same reason as the cart. */}
           <Stack.Screen name="signup" options={{ title: 'Account' }} dangerouslySingular />
+          <Stack.Screen name="profile" options={{ title: 'Profile' }} dangerouslySingular />
         </Stack>
       </ThemeProvider>
     </CartProvider>

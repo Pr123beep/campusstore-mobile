@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addProduct, cartTotals, countOf, decrementProduct } from '../src/context/cart-operations.ts';
+import { addProduct, cartTotals, countOf, decrementProduct, removeProduct } from '../src/context/cart-operations.ts';
 
 // Products shaped exactly like the normalised Supabase rows (string ids, number prices).
 const notebook50 = { id: '27', name: 'Spiral Notebook', image: 'x', category_id: '14', quantity: 'A5 · 100 pages', price: 50 };
@@ -99,4 +99,28 @@ test('remove every unit → totals 0 (the bar hides at totalItems 0)', () => {
   items = decrementProduct(decrementProduct(items, '27'), '28');
   assert.deepEqual(cartTotals(items), { totalItems: 0, totalAmount: 0 });
   assert.deepEqual(cartTotals([]), { totalItems: 0, totalAmount: 0 });
+});
+
+// ---------------- A14: remove / cart screen numbers ----------------
+const book80 = { id: '30', name: 'Lab Record Book', image: 'x', category_id: '14', quantity: 'A4', price: 80 };
+const eraser25 = { id: '29', name: 'Eraser', image: 'x', category_id: '14', quantity: 'Pack of 2', price: 25 };
+const basket = () => [book80, book80, eraser25, eraser25, eraser25].reduce(addProduct, []);
+
+test('₹80 × 2 and ₹25 × 3 → 5 units, 2 rows, ₹235.00', () => {
+  const items = basket();
+  assert.equal(items.length, 2);
+  assert.deepEqual(cartTotals(items), { totalItems: 5, totalAmount: 235 });
+});
+
+test('remove the ₹80 row → ₹75.00 remains, the eraser row untouched', () => {
+  const items = basket();
+  const after = removeProduct(items, '30');
+  assert.deepEqual(cartTotals(after), { totalItems: 3, totalAmount: 75 });
+  assert.equal(after.length, 1);
+  assert.equal(after[0], items[1], 'the other row is the same object, not rebuilt');
+});
+
+test('remove with an unknown id changes nothing (same array)', () => {
+  const items = basket();
+  assert.equal(removeProduct(items, '999'), items);
 });

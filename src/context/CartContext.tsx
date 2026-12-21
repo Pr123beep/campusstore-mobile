@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-import { addProduct, cartTotals, countOf, decrementProduct } from '@/context/cart-operations';
+import { addProduct, cartTotals, countOf, decrementProduct, removeProduct } from '@/context/cart-operations';
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
@@ -11,6 +11,8 @@ type CartContextType = {
   totalAmount: number; // derived: sum of price × count
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -41,11 +43,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prev) => decrementProduct(prev, productId));
   };
 
+  // Every unit of one product leaves the cart; other rows are untouched.
+  const removeFromCart = (productId: string) => {
+    setCartItems((prev) => removeProduct(prev, productId));
+  };
+
+  // Empty the whole basket (the cart screen asks for confirmation first).
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
     <CartContext.Provider
-      value={{ cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }}>
+      value={{
+        cartItems,
+        totalItems,
+        totalAmount,
+        addToCart,
+        decrementQuantity,
+        removeFromCart,
+        clearCart,
+        getProductCount,
+      }}>
       {children}
     </CartContext.Provider>
   );

@@ -33,6 +33,12 @@ export function decrementProduct(items: CartItem[], productId: string): CartItem
     .filter((item) => item.count > 0);
 }
 
+/** Remove every unit of one product. Unknown ids return the same array (nothing else changes). */
+export function removeProduct(items: CartItem[], productId: string): CartItem[] {
+  if (!items.some((item) => item.product.id === productId)) return items;
+  return items.filter((item) => item.product.id !== productId);
+}
+
 /**
  * Totals are DERIVED from the rows every time they are needed, never stored separately:
  * - totalItems: units, so 2 notebooks + 1 pen = 3 (but only 2 rows)

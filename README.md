@@ -75,17 +75,17 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-11` | Shared cart foundation (Context + provider + useCart) | [docs/a11.md](docs/a11.md) | ✅ Done |
 | `assignment-12` | ADD becomes a quantity selector | [docs/a12.md](docs/a12.md) | ✅ Done |
 | `assignment-13` | Floating cart summary | [docs/a13.md](docs/a13.md) | ✅ Done |
-| `assignment-14` | Interactive cart screen | | ⏳ |
+| `assignment-14` | Interactive cart screen | [docs/a14.md](docs/a14.md) | ✅ Done |
 | `assignment-15` | Complete and harden the shopping flow | | ⏳ |
 
-## Latest change (A13)
-- A reusable **`FloatingCartBar`** shows "3 items · ₹130.00" and **View Cart** on Home (above the tab bar) and on every category. It's hidden while the cart is empty.
-- `totalItems` and `totalAmount` are **derived** with `reduce` from the one `cartItems` state on every render; they are never stored.
-- Lists reserve space while the bar is visible, so the last product stays reachable.
-- `/cart` is a pushed Stack route (a placeholder until A14). Back keeps the basket.
-- Previous milestone: [A12, quantity selector](docs/a12.md).
+## Latest change (A14)
+- `/cart` is a full **cart screen**: a `FlatList` of unique rows keyed by product ID. Each row shows the image, name, pack size, unit price × count and the line total.
+- `+`/`−` reuse the catalogue's `QuantitySelector`. **Remove** (`removeFromCart`) and **Clear cart** (`clearCart`, after a confirmation) live in the provider.
+- The footer total uses the same derived values as the floating bar.
+- An empty cart shows a friendly view with **Start Shopping** and no stale total. After Back, the catalogue shows ADD again.
+- Previous milestone: [A13, floating cart summary](docs/a13.md).
 
-Full details are in [docs/a13.md](docs/a13.md).
+Full details are in [docs/a14.md](docs/a14.md).
 
 ## Database (Supabase)
 ```text
@@ -111,7 +111,7 @@ CartProvider (one shared basket for every screen below)
     ├── (tabs)
     │   ├── Home (index.tsx) ── live categories · search preview ── tap → /category/[id]
     │   └── Explore (explore.tsx)
-    ├── cart.tsx  (/cart, opened by View Cart on the floating bar)
+    ├── cart.tsx  (/cart: rows + Cart Total, or "Your cart is empty" + Start Shopping)
     └── category/[id].tsx  (live: category + products from Supabase)
           ├── loading → "Loading products…"
           ├── request failed → "Couldn’t load this category" + Try again
@@ -159,12 +159,13 @@ src/
       explore.tsx      # Explore tab
     category/
       [id].tsx         # live category screen: FlatList + loading/error/not-found/empty
-    cart.tsx           # /cart (pushed Stack screen)
+    cart.tsx           # /cart: cart rows, Clear cart, Cart Total, empty state
   components/
     CategoryCard.tsx   # reusable category tile
     ProductCard.tsx    # reusable product tile (image, name, pack size, price, selector)
     QuantitySelector.tsx # ADD ↔ − count + from the shared cart
     FloatingCartBar.tsx  # derived count + amount, View Cart → /cart
+    CartItemCard.tsx   # one cart row: pack size, unit price × count, line total, Remove
   types/
     category.ts        # Category
     product.ts         # Product
@@ -174,6 +175,7 @@ src/
     cart-operations.ts # pure, immutable cart operations (unit-tested)
   utils/
     format.ts          # ₹ amounts with two decimals, "1 item" / "3 items"
+    confirm-action.ts  # Alert.alert confirmation (confirm-action.web.ts: window.confirm)
   constants/
     theme.ts           # Brand palette
 tests/
@@ -197,6 +199,9 @@ docs/                  # per-milestone notes, screenshots, database evidence
 | 2 × ₹50 notebook + 1 × ₹30 pen | Floating bar: 3 items · ₹130.00; −1 notebook → 2 items · ₹80.00 | ✅ |
 | Remove every unit | Bar disappears | ✅ |
 | View Cart, then Back | `/cart` opens; basket unchanged after Back | ✅ |
+| Cart: ₹80 × 2 + ₹25 × 3 | 2 rows, 5 items, ₹235.00; remove the ₹80 row → ₹75.00 | ✅ |
+| Clear cart → Cancel / OK | Cancel: no change. OK: empty view, no total, bar hidden | ✅ |
+| Back to the catalogue after clearing | Cleared products show ADD again | ✅ |
 | Header Back / tabs | Back returns Home; Explore ↔ Home | ✅ |
 | `/category/999` or `/category/abc` | "Category not found" + Back to Home | ✅ |
 | Slow network | "Loading categories…" / "Loading products…" | ✅ |

@@ -37,6 +37,7 @@ export const Brand = {
   textDark: '#1F2937',
   textMuted: '#5B6475',
   textSubtle: '#8A93A6',
+  danger: '#B42318', // destructive actions (Remove, Clear cart)
   // ADD button. Dark enough for white text (AA contrast).
   green: '#15803D',
   greenPressed: '#166534',

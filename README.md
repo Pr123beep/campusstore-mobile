@@ -23,13 +23,27 @@ Each milestone has its own notes page with what changed, the concepts used, test
 | `assignment-3` | Stack + Tabs + dynamic category detail screen | [docs/a3.md](docs/a3.md) | ✅ Done |
 | `assignment-4` | Typed products + category filtering + product card | [docs/a4.md](docs/a4.md) | ✅ Done |
 | `assignment-5` | FlatList catalog + empty/invalid states + polish | [docs/a5.md](docs/a5.md) | ✅ Done |
+| `assignment-6` | Supabase project + relational schema | [docs/a6.md](docs/a6.md) | ✅ Done |
+| `assignment-7` | Seed campus catalogue + SQL exercises | | ⏳ |
+| `assignment-8` | Secure Data API + Postman verification | | ⏳ |
+| `assignment-9` | Expo SDK integration + live Home categories | | ⏳ |
+| `assignment-10` | Live category products + two-column grid | | ⏳ |
 
-## Latest change (A5)
-- Category products render in a two-column `FlatList` (`numColumns={2}`, `columnWrapperStyle`) with a header showing the count.
-- A valid empty category and an invalid category ID now show different screens.
-- Odd counts keep equal-width cards.
+## Latest change (A6)
+- Added a Supabase/PostgreSQL schema in [`database/schema.sql`](database/schema.sql): `category` and `products` with identity keys, constraints, a foreign key and RLS.
+- Five controlled tests prove the constraints reject bad data.
+- The app still uses the local arrays at this milestone.
 
-Full details are in [docs/a5.md](docs/a5.md).
+Full details are in [docs/a6.md](docs/a6.md).
+
+## Database (Supabase)
+```text
+category (1) ──────────< products (many)
+   id  ◄──────────────────  category_id   NOT NULL · FK · ON DELETE RESTRICT
+```
+- `price` is `numeric(10,2) check (price >= 0)`; `quantity` is the pack-size text.
+- RLS is on for both tables.
+- SQL lives in [`database/`](database).
 
 ## Navigation flow
 ```text
